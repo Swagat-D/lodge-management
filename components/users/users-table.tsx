@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import type { UserView } from "@/lib/dto/users";
 import type { Role } from "@/lib/types";
 import { formatRelativeTime } from "@/lib/utils/dates";
@@ -14,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { initials, roleLabel } from "@/components/users/user-helpers";
+import { initials, roleChipClass, roleLabel } from "@/components/users/user-helpers";
 import { UserRowActions } from "@/components/users/user-row-actions";
 
 type UsersTableProps = {
@@ -38,7 +39,7 @@ export function UsersTable({
   if (!isDesktop) return null;
 
   return (
-    <div className="border-border overflow-hidden rounded-xl border">
+    <div className="border-border bg-card overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -57,7 +58,7 @@ export function UsersTable({
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar className="size-8">
-                    <AvatarFallback className="bg-muted text-foreground text-xs font-medium">
+                    <AvatarFallback className="bg-paper text-foreground font-display border text-xs font-semibold">
                       {initials(user.name)}
                     </AvatarFallback>
                   </Avatar>
@@ -68,15 +69,20 @@ export function UsersTable({
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="secondary">{roleLabel(user.role)}</Badge>
+                <Badge
+                  variant="outline"
+                  className={cn("text-[0.625rem] tracking-wide", roleChipClass(user.role))}
+                >
+                  {roleLabel(user.role)}
+                </Badge>
               </TableCell>
               <TableCell>
-                <span className="inline-flex items-center gap-2 text-sm">
+                <span className="inline-flex items-center gap-1.5 text-xs">
                   <span
                     className={
                       user.isActive
                         ? "bg-status-available size-2 rounded-full"
-                        : "bg-muted-foreground size-2 rounded-full"
+                        : "ring-muted-foreground/60 size-2 rounded-full ring-1 ring-inset"
                     }
                     aria-hidden
                   />

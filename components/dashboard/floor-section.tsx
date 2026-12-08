@@ -3,13 +3,13 @@
 import type { DashboardFloor } from "@/lib/dto/dashboard";
 import type { AdminRoomView, RestrictedRoomView } from "@/lib/dto/rooms";
 import { RoomCard } from "@/components/dashboard/room-card";
-import { Badge } from "@/components/ui/badge";
 import { STATUS_META } from "@/components/dashboard/status-meta";
 
 type FloorSectionProps = {
   floor: DashboardFloor<AdminRoomView | RestrictedRoomView>;
   mode: "full" | "restricted";
   timezone: string;
+  nowIso: string;
   onSelectRoom: (roomId: string) => void;
 };
 
@@ -17,7 +17,7 @@ function isAdminRoom(room: AdminRoomView | RestrictedRoomView): room is AdminRoo
   return "stay" in room;
 }
 
-export function FloorSection({ floor, mode, timezone, onSelectRoom }: FloorSectionProps) {
+export function FloorSection({ floor, mode, timezone, nowIso, onSelectRoom }: FloorSectionProps) {
   const available = floor.rooms.filter((r) => r.status === "AVAILABLE").length;
   const occupied = floor.rooms.filter(
     (r) => r.status === "OCCUPIED" || r.status === "DUE_OUT",
@@ -25,19 +25,19 @@ export function FloorSection({ floor, mode, timezone, onSelectRoom }: FloorSecti
 
   return (
     <section data-testid={`floor-section-${floor.level}`} className="space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold tracking-tight">{floor.name}</h2>
-          <Badge variant="outline" className="text-muted-foreground font-normal">
+      <div className="border-border flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
+        <h2 className="font-sans text-xs font-semibold tracking-[0.08em] uppercase">
+          {floor.name}
+          <span className="text-muted-foreground ml-2 font-medium tracking-normal normal-case">
             Level {floor.level}
-          </Badge>
-        </div>
-        <p className="text-muted-foreground text-sm">
-          <span className="tabular-nums">{available}</span> available ·{" "}
+          </span>
+        </h2>
+        <p className="text-muted-foreground text-xs">
+          <span className="tabular-nums">{available}</span> free ·{" "}
           <span className="tabular-nums">{occupied}</span> occupied
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
         {floor.rooms.map((room) => {
           const primaryGuestName =
             mode === "full" && isAdminRoom(room) ? (room.stay?.primaryGuestName ?? null) : null;
@@ -52,6 +52,10 @@ export function FloorSection({ floor, mode, timezone, onSelectRoom }: FloorSecti
               guestCount={room.guestCount}
               expectedCheckOutAt={room.expectedCheckOutAt}
               primaryGuestName={primaryGuestName}
+              checkInAt={
+                mode === "full" && isAdminRoom(room) ? (room.stay?.checkInAt ?? null) : null
+              }
+              nowIso={nowIso}
               restricted={mode === "restricted"}
               timezone={timezone}
               onSelect={() => onSelectRoom(room.id)}

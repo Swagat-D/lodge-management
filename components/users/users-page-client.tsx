@@ -20,6 +20,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { MagnifyingGlassMinus } from "@phosphor-icons/react";
+import { segmentItem, segmentTrack } from "@/components/shell/segmented";
 import { cn } from "@/lib/utils";
 import { ResetPasswordDialog } from "@/components/users/reset-password-dialog";
 import { UserFormDialog } from "@/components/users/user-form-dialog";
@@ -115,10 +116,10 @@ export function UsersPageClient({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search name or email"
           data-testid="users-search"
-          className="max-w-sm"
+          className="bg-paper h-11 max-w-sm min-w-44 md:h-9"
           aria-label="Search users"
         />
-        <div className="flex flex-wrap gap-2">
+        <div className={cn(segmentTrack, "shrink-0")}>
           {(
             [
               ["ALL", "All"],
@@ -126,16 +127,16 @@ export function UsersPageClient({
               ["STAFF", "Staff"],
             ] as const
           ).map(([value, label]) => (
-            <Button
+            <button
               key={value}
               type="button"
-              variant={roleFilter === value ? "default" : "outline"}
+              aria-pressed={roleFilter === value}
               data-testid={`users-filter-${value.toLowerCase()}`}
               onClick={() => setRoleFilter(value)}
-              className={cn("min-h-11", roleFilter === value && "pointer-events-none")}
+              className={segmentItem(roleFilter === value)}
             >
               {label}
-            </Button>
+            </button>
           ))}
         </div>
       </PageToolbar>

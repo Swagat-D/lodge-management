@@ -2,7 +2,8 @@
 
 import { ArrowClockwise } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useEffectEvent, useTransition } from "react";
+import { useNow } from "@/hooks/use-now";
 import { useLastUpdatedSlot } from "@/components/layout/last-updated-slot";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,23 +21,10 @@ function formatUpdatedLabel(generatedAt: string, nowMs: number): string {
   return `Updated ${mins}m ago`;
 }
 
-function subscribeClock(onStoreChange: () => void) {
-  const id = window.setInterval(onStoreChange, 5000);
-  return () => window.clearInterval(id);
-}
-
-function getClockSnapshot() {
-  return Date.now();
-}
-
-function getServerClockSnapshot() {
-  return 0;
-}
-
 export function AutoRefresh({ generatedAt, paused = false }: AutoRefreshProps) {
   const router = useRouter();
   const { setContent } = useLastUpdatedSlot();
-  const nowMs = useSyncExternalStore(subscribeClock, getClockSnapshot, getServerClockSnapshot);
+  const nowMs = useNow(5000);
   const [isPending, startTransition] = useTransition();
 
   const refresh = useEffectEvent(() => {

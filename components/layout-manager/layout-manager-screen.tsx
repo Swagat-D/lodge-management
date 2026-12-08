@@ -13,7 +13,7 @@ import {
   FloorSwitcherMobile,
   MobileFloorMenu,
 } from "@/components/layout-manager/floor-list";
-import { roomTypeLabel } from "@/components/layout-manager/layout-helpers";
+import { capacityLabel, roomTypeLabel } from "@/components/layout-manager/layout-helpers";
 import { MaintenanceDialog } from "@/components/layout-manager/maintenance-dialog";
 import { RoomFormDialog } from "@/components/layout-manager/room-form-dialog";
 import { EmptyState } from "@/components/common/empty-state";
@@ -320,7 +320,9 @@ export function LayoutManagerScreen({ floors, roomsByFloor }: LayoutManagerScree
         }}
         title={sheetRoom ? `Room ${sheetRoom.number}` : "Room"}
         description={
-          sheetRoom ? `${roomTypeLabel(sheetRoom.type)} · ${sheetRoom.capacity} guests` : undefined
+          sheetRoom
+            ? `${roomTypeLabel(sheetRoom.type)} · ${capacityLabel(sheetRoom.capacity)}`
+            : undefined
         }
       >
         {sheetRoom ? (

@@ -163,7 +163,7 @@ export function RoomFormDialog({
               <FormItem>
                 <FormLabel>Number</FormLabel>
                 <FormControl>
-                  <Input {...field} className="font-mono" autoComplete="off" />
+                  <Input {...field} className="font-display" autoComplete="off" />
                 </FormControl>
                 <FormMessage />
               </FormItem>

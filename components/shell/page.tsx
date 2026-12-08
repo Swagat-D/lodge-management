@@ -6,13 +6,15 @@ import { cn } from "@/lib/utils";
 
 type PageProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
   largeTitle?: boolean;
   lodgeName?: string;
   back?: { href: string; label?: string };
   belowTitle?: ReactNode;
   primaryAction?: ReactNode;
   mobileActions?: ReactNode;
+  /** Phone-only header that replaces the standard app bar. */
+  mobileHeader?: ReactNode;
   mobilePrimaryAction?: ReactNode;
   toolbar?: ReactNode;
   children: ReactNode;
@@ -28,6 +30,7 @@ export function Page({
   belowTitle,
   primaryAction,
   mobileActions,
+  mobileHeader,
   mobilePrimaryAction,
   toolbar,
   children,
@@ -42,6 +45,7 @@ export function Page({
         back={back}
         actions={mobileActions}
         belowTitle={belowTitle}
+        custom={mobileHeader}
       />
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
         <div className="hidden md:block">

@@ -26,3 +26,9 @@ export function canActorManageUser(
 export function assignableRolesFor(actorRole: Role): Role[] {
   return actorRole === "SUPER_ADMIN" ? ["SUPER_ADMIN", "ADMIN", "STAFF"] : ["STAFF"];
 }
+
+export function roleChipClass(role: Role): string {
+  return role === "STAFF"
+    ? "text-muted-foreground border-border"
+    : "text-brand border-brand/30 bg-[color-mix(in_oklch,var(--brand)_6%,var(--card))]";
+}

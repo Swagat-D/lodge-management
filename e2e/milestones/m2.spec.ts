@@ -46,16 +46,11 @@ test.describe("M2 milestone demo", () => {
     await page.getByTestId("bulk-rooms-submit").click();
     await expect(page.getByText("Added 10 rooms to First")).toBeVisible();
 
+    // Once rooms exist the setup guide gives way to the live board (product decision, Dec 2026).
     await page.goto("/dashboard");
-    await expect(page.getByTestId("setup-checklist")).toBeVisible();
-    // Seed includes STAFF, so profile+rooms completes 3 of 4 (not 2 as the demo script text assumed).
-    await expect(page.getByText("3 of 4 done")).toBeVisible();
-    await expect(
-      page.getByTestId("setup-step-profile").getByRole("link", { name: "Edit profile" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByTestId("setup-step-rooms").getByRole("link", { name: "Add rooms" }),
-    ).toHaveCount(0);
+    await expect(visibleTestId(page, "room-card-101")).toBeVisible();
+    await expect(visibleTestId(page, "room-card-110")).toBeVisible();
+    await expect(page.getByTestId("setup-checklist")).toHaveCount(0);
     await expect(page.getByTestId("app-sidebar")).toContainText("Moonlight Lodge");
 
     await page.goto("/layout-manager");

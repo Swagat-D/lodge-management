@@ -66,7 +66,7 @@ export function StaysPagination({
           }}
         >
           <SelectTrigger
-            className="h-11 w-[7.5rem]"
+            className="h-11 w-[7.5rem] md:h-9"
             data-testid="stays-page-size"
             aria-label="Rows per page"
           >
@@ -83,7 +83,7 @@ export function StaysPagination({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11"
+          className="min-h-11 md:min-h-9"
           disabled={page <= 1}
           data-testid="stays-prev"
           onClick={() => router.push(buildHref({ page: String(page - 1) }))}
@@ -96,7 +96,7 @@ export function StaysPagination({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11"
+          className="min-h-11 md:min-h-9"
           disabled={page >= totalPages}
           data-testid="stays-next"
           onClick={() => router.push(buildHref({ page: String(page + 1) }))}

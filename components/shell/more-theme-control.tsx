@@ -18,7 +18,7 @@ export function MoreThemeControl() {
   const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <div className="border-border bg-card flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border p-4">
+    <div className="border-border bg-card flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3">
       <p className="text-sm font-medium">Dark mode</p>
       <Switch
         data-testid="theme-switch"

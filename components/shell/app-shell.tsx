@@ -64,7 +64,7 @@ export function AppShell({
               role={role}
             />
           ) : null}
-          <SidebarInset>
+          <SidebarInset className="max-md:bg-paper">
             {isMdUp ? <Topbar name={name} email={email} role={role} /> : null}
             <div id="page-root" className="pb-tabbar flex flex-1 flex-col md:pb-0">
               {children}

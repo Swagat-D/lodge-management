@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import type { UserView } from "@/lib/dto/users";
 import type { Role } from "@/lib/types";
@@ -10,7 +11,12 @@ import { ResponsiveSheet } from "@/components/shell/responsive-sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { canActorManageUser, initials, roleLabel } from "@/components/users/user-helpers";
+import {
+  canActorManageUser,
+  initials,
+  roleChipClass,
+  roleLabel,
+} from "@/components/users/user-helpers";
 
 type UsersCardListProps = {
   users: UserView[];
@@ -41,11 +47,18 @@ export function UsersCardList({
           <ListCard
             key={user.id}
             title={user.name}
-            meta={<Badge variant="secondary">{roleLabel(user.role)}</Badge>}
+            meta={
+              <Badge
+                variant="outline"
+                className={cn("text-[0.625rem] tracking-wide", roleChipClass(user.role))}
+              >
+                {roleLabel(user.role)}
+              </Badge>
+            }
             subtitle={`${user.email} · Last seen ${formatRelativeTime(user.lastLoginAt)}`}
             leading={
               <Avatar className="size-10">
-                <AvatarFallback className="bg-muted text-foreground font-medium">
+                <AvatarFallback className="bg-paper text-foreground font-display border font-semibold">
                   {initials(user.name)}
                 </AvatarFallback>
               </Avatar>
@@ -67,7 +80,12 @@ export function UsersCardList({
         {selected ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
-              <Badge variant="secondary">{roleLabel(selected.role)}</Badge>
+              <Badge
+                variant="outline"
+                className={cn("text-[0.625rem] tracking-wide", roleChipClass(selected.role))}
+              >
+                {roleLabel(selected.role)}
+              </Badge>
               <span className="text-muted-foreground text-sm">
                 {selected.isActive ? "Active" : "Inactive"}
               </span>

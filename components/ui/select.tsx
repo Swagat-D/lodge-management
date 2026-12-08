@@ -5,7 +5,28 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "cn";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
-const Select = SelectPrimitive.Root;
+type SelectLabelItem = { value: unknown; label: React.ReactNode };
+
+/** Collects `<SelectItem value>` labels so `<SelectValue>` shows "All floors", not "all". */
+function collectSelectItems(node: React.ReactNode, out: SelectLabelItem[] = []): SelectLabelItem[] {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement<{ value?: unknown; children?: React.ReactNode }>(child)) return;
+    if (child.type === SelectItem) {
+      out.push({ value: child.props.value, label: child.props.children });
+      return;
+    }
+    if (child.props.children) collectSelectItems(child.props.children, out);
+  });
+  return out;
+}
+
+function Select<Value, Multiple extends boolean | undefined = false>(
+  props: SelectPrimitive.Root.Props<Value, Multiple>,
+) {
+  const { items, children } = props;
+  const derived = React.useMemo(() => items ?? collectSelectItems(children), [items, children]);
+  return <SelectPrimitive.Root {...props} items={derived} />;
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

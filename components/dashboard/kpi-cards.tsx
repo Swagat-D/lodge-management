@@ -1,18 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { DashboardKpis } from "@/lib/dto/dashboard";
 import type { RoomStatus } from "@/lib/types";
 import { STATUS_META } from "@/components/dashboard/status-meta";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 type KpiCardsProps = {
@@ -21,128 +12,144 @@ type KpiCardsProps = {
   onStatusClick: (status: RoomStatus) => void;
 };
 
-type KpiDef = {
+type Cell = {
   key: keyof DashboardKpis;
   label: string;
-  footer: (kpis: DashboardKpis) => string;
-  format: (kpis: DashboardKpis) => string;
+  value: (k: DashboardKpis) => string;
+  foot: (k: DashboardKpis) => ReactNode;
   filterStatus?: RoomStatus;
-  showProgress?: boolean;
+  valueClass?: string;
 };
 
-const KPI_DEFS: KpiDef[] = [
-  {
-    key: "totalRooms",
-    label: "Total rooms",
-    footer: (k) => `${k.totalRooms - k.maintenance} in service`,
-    format: (k) => String(k.totalRooms),
-  },
+function Figure({ id, children }: { id: keyof DashboardKpis; children: ReactNode }) {
+  return (
+    <span data-testid={`kpi-${id}`}>
+      <span data-testid={`kpi-${id}-value`} className="text-foreground font-medium tabular-nums">
+        {children}
+      </span>
+    </span>
+  );
+}
+
+const CELLS: Cell[] = [
   {
     key: "available",
     label: "Available",
-    footer: (k) => `of ${k.totalRooms} rooms`,
-    format: (k) => String(k.available),
+    value: (k) => String(k.available),
+    foot: (k) => (
+      <>
+        of <Figure id="totalRooms">{k.totalRooms}</Figure> rooms
+      </>
+    ),
     filterStatus: "AVAILABLE",
   },
   {
     key: "occupied",
     label: "Occupied",
-    footer: (k) => `of ${k.totalRooms - k.maintenance} in service`,
-    format: (k) => String(k.occupied),
+    value: (k) => String(k.occupied),
+    foot: (k) => (
+      <>
+        <Figure id="guestsInHouse">{k.guestsInHouse}</Figure>{" "}
+        {k.guestsInHouse === 1 ? "guest" : "guests"} in-house
+      </>
+    ),
     filterStatus: "OCCUPIED",
   },
   {
     key: "dueOut",
     label: "Due out today",
-    footer: () => "Expected to leave today",
-    format: (k) => String(k.dueOut),
+    value: (k) => String(k.dueOut),
+    foot: (k) => (k.dueOut === 0 ? "No departures left" : "Leaving by checkout time"),
     filterStatus: "DUE_OUT",
-  },
-  {
-    key: "maintenance",
-    label: "Maintenance",
-    footer: () => "Out of service",
-    format: (k) => String(k.maintenance),
-    filterStatus: "MAINTENANCE",
+    valueClass: "text-status-due",
   },
   {
     key: "occupancyPct",
     label: "Occupancy",
-    footer: (k) => `${k.occupied + k.dueOut} of ${k.totalRooms - k.maintenance} in service`,
-    format: (k) => `${k.occupancyPct.toFixed(1)}%`,
-    showProgress: true,
+    value: (k) => `${k.occupancyPct.toFixed(1)}%`,
+    foot: (k) => (
+      <span
+        role="meter"
+        aria-label="Occupancy"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(k.occupancyPct)}
+        className="bg-border mt-1.5 block h-1 w-full overflow-hidden rounded-full"
+      >
+        <span
+          className="bg-brand block h-full rounded-full transition-[width] duration-500"
+          style={{ width: `${Math.min(100, k.occupancyPct)}%` }}
+        />
+      </span>
+    ),
   },
   {
-    key: "guestsInHouse",
-    label: "Guests in-house",
-    footer: () => "Across active stays",
-    format: (k) => String(k.guestsInHouse),
+    key: "maintenance",
+    label: "Maintenance",
+    value: (k) => String(k.maintenance),
+    foot: (k) => `${k.totalRooms - k.maintenance} rooms in service`,
+    filterStatus: "MAINTENANCE",
   },
 ];
 
 export function KpiCards({ kpis, activeStatus, onStatusClick }: KpiCardsProps) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7">
-      {KPI_DEFS.map((def) => {
-        const clickable = Boolean(def.filterStatus);
-        const pressed = def.filterStatus ? activeStatus === def.filterStatus : false;
-        const statusMeta = def.filterStatus ? STATUS_META[def.filterStatus] : null;
+    <div
+      data-testid="kpi-strip"
+      className="border-border bg-paper grid grid-cols-5 overflow-hidden rounded-xl border"
+    >
+      {CELLS.map((cell, index) => {
+        const pressed = cell.filterStatus ? activeStatus === cell.filterStatus : false;
+        const dot = cell.filterStatus ? STATUS_META[cell.filterStatus].dotClass : null;
+        const body = (
+          <>
+            <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+              {dot ? <span className={cn("size-1.5 rounded-full", dot)} aria-hidden /> : null}
+              {cell.label}
+            </span>
+            <span
+              data-testid={`kpi-${cell.key}-value`}
+              className={cn(
+                "font-display mt-1 text-[1.75rem] leading-none font-semibold tracking-tight",
+                cell.valueClass,
+              )}
+            >
+              {cell.value(kpis)}
+            </span>
+            <span className="text-muted-foreground mt-1.5 block w-full text-xs">
+              {cell.foot(kpis)}
+            </span>
+          </>
+        );
+        const cellClass = cn(
+          "relative flex min-w-0 flex-col items-start px-4 py-3 text-left",
+          index > 0 && "border-border border-l",
+        );
 
+        if (!cell.filterStatus) {
+          return (
+            <div key={cell.key} data-testid={`kpi-${cell.key}`} className={cellClass}>
+              {body}
+            </div>
+          );
+        }
+        const status = cell.filterStatus;
         return (
-          <Card
-            key={def.key}
-            size="sm"
-            data-testid={`kpi-${def.key}`}
+          <button
+            key={cell.key}
+            type="button"
+            data-testid={`kpi-${cell.key}`}
+            aria-pressed={pressed}
+            onClick={() => onStatusClick(status)}
             className={cn(
-              clickable && "cursor-pointer transition-colors",
-              pressed && "ring-ring ring-2",
+              cellClass,
+              "hover:bg-card transition-colors",
+              "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+              pressed && "bg-card shadow-[inset_0_-2px_0_var(--brand)]",
             )}
-            role={clickable ? "button" : undefined}
-            tabIndex={clickable ? 0 : undefined}
-            aria-pressed={clickable ? pressed : undefined}
-            onClick={
-              clickable && def.filterStatus ? () => onStatusClick(def.filterStatus!) : undefined
-            }
-            onKeyDown={
-              clickable && def.filterStatus
-                ? (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      onStatusClick(def.filterStatus!);
-                    }
-                  }
-                : undefined
-            }
           >
-            <CardHeader>
-              <CardDescription>{def.label}</CardDescription>
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                <span data-testid={`kpi-${def.key}-value`}>{def.format(kpis)}</span>
-              </CardTitle>
-              {statusMeta ? (
-                <CardAction>
-                  <span
-                    className={cn("inline-block size-2 rounded-full", statusMeta.dotClass)}
-                    aria-hidden
-                  />
-                </CardAction>
-              ) : def.key === "occupancyPct" ? (
-                <CardAction>
-                  <Badge variant="outline">Live</Badge>
-                </CardAction>
-              ) : null}
-            </CardHeader>
-            <CardFooter className="flex-col items-start gap-2 text-sm">
-              {def.showProgress ? (
-                <Progress
-                  value={Math.min(100, kpis.occupancyPct)}
-                  className="w-full"
-                  aria-label="Occupancy percentage"
-                />
-              ) : null}
-              <p className="text-muted-foreground">{def.footer(kpis)}</p>
-            </CardFooter>
-          </Card>
+            {body}
+          </button>
         );
       })}
     </div>

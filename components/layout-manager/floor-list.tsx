@@ -3,11 +3,10 @@
 import { DotsThreeOutline } from "@phosphor-icons/react";
 import type { FloorView, RoomAdminRow } from "@/lib/dto/layout";
 import { FloorCard } from "@/components/layout-manager/floor-card";
-import { roomStatusLabel, roomTypeLabel } from "@/components/layout-manager/layout-helpers";
-import { STATUS_META } from "@/components/dashboard/status-meta";
+import { capacityLabel, roomTypeLabel } from "@/components/layout-manager/layout-helpers";
+import { RoomServiceStatus } from "@/components/layout-manager/room-service-status";
 import { ListCard } from "@/components/shell/list-card";
 import { Accordion } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { segmentItem, segmentTrack } from "@/components/shell/segmented";
 import { cn } from "@/lib/utils";
 
 type FloorListProps = {
@@ -99,26 +99,28 @@ export function FloorSwitcherMobile({
 
   return (
     <div className="space-y-4 md:hidden">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {floors.map((floor) => {
-          const active = floor.id === selected?.id;
-          return (
-            <Button
-              key={floor.id}
-              type="button"
-              variant={active ? "default" : "outline"}
-              className="min-h-11 shrink-0"
-              data-testid={`floor-chip-${floor.level}`}
-              onClick={() => onSelectFloor(floor.id)}
-            >
-              {floor.name}
-            </Button>
-          );
-        })}
+      <div className="-mx-4 overflow-x-auto px-4 pb-1">
+        <div className={segmentTrack}>
+          {floors.map((floor) => {
+            const active = floor.id === selected?.id;
+            return (
+              <button
+                key={floor.id}
+                type="button"
+                aria-pressed={active}
+                className={segmentItem(active, "shrink-0 whitespace-nowrap")}
+                data-testid={`floor-chip-${floor.level}`}
+                onClick={() => onSelectFloor(floor.id)}
+              >
+                {floor.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {selected ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <Button
             type="button"
             variant="outline"
@@ -145,7 +147,6 @@ export function FloorSwitcherMobile({
         data-testid={selected ? `floor-mobile-${selected.level}` : undefined}
       >
         {rooms.map((room) => {
-          const status = roomStatusLabel(room);
           const amenities = room.amenities.slice(0, 2).join(", ");
           return (
             <ListCard
@@ -153,20 +154,8 @@ export function FloorSwitcherMobile({
               title={room.number}
               data-testid={`room-row-${room.number}`}
               onClick={() => onOpenRoomSheet(room)}
-              meta={
-                status === "Maintenance" ? (
-                  <Badge
-                    variant="outline"
-                    className={STATUS_META.MAINTENANCE.badgeClass}
-                    data-testid={`room-status-${room.number}`}
-                  >
-                    Maintenance
-                  </Badge>
-                ) : (
-                  <span data-testid={`room-status-${room.number}`}>{status}</span>
-                )
-              }
-              subtitle={`${roomTypeLabel(room.type)} · ${room.capacity} guests${
+              meta={<RoomServiceStatus room={room} />}
+              subtitle={`${roomTypeLabel(room.type)} · ${capacityLabel(room.capacity)}${
                 amenities ? ` · ${amenities}` : ""
               }`}
             />

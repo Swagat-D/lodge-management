@@ -8,7 +8,7 @@ import { dismissSetupAction } from "@/lib/actions/settings";
 import type { SetupStatus, SetupStepKey } from "@/lib/services/onboarding";
 import { useAction } from "@/hooks/use-action";
 import { ListCard } from "@/components/shell/list-card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +70,7 @@ function ProgressRing({ completed, total }: { completed: number; total: number }
           cy={size / 2}
           r={radius}
           fill="none"
-          className="stroke-foreground transition-[stroke-dashoffset] duration-200"
+          className="stroke-brand transition-[stroke-dashoffset] duration-500"
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -142,26 +142,41 @@ export function SetupChecklist({ setup, roomCount, className }: SetupChecklistPr
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold tracking-tight md:text-lg">
+            <h2 className="text-base font-semibold tracking-tight">
               {emptyMode ? "Let's set up your lodge" : "Finish setting up"}
             </h2>
-            <p className="text-muted-foreground mt-1 text-sm">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               {emptyMode
                 ? "Add floors and rooms to start tracking occupancy."
                 : `${completedDisplay} of ${setup.total} done`}
             </p>
           </div>
           {!emptyMode ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-              aria-label={collapsed ? "Expand setup checklist" : "Collapse setup checklist"}
-              onClick={() => setCollapsed((value) => !value)}
-            >
-              {collapsed ? <CaretDown className="size-4" /> : <CaretUp className="size-4" />}
-            </Button>
+            <div className="flex shrink-0 items-center gap-1">
+              {requiredDone && !setup.dismissed ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isPending}
+                  data-testid="setup-dismiss"
+                  onClick={() => void dismiss(undefined)}
+                >
+                  {isPending ? <CircleNotch className="size-4 animate-spin" aria-hidden /> : null}
+                  Dismiss
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                aria-label={collapsed ? "Expand setup checklist" : "Collapse setup checklist"}
+                onClick={() => setCollapsed((value) => !value)}
+              >
+                {collapsed ? <CaretDown className="size-4" /> : <CaretUp className="size-4" />}
+              </Button>
+            </div>
           ) : null}
         </div>
         {emptyMode ? (
@@ -177,25 +192,20 @@ export function SetupChecklist({ setup, roomCount, className }: SetupChecklistPr
     const copy = STEP_COPY[step.key];
     const done = step.done || Boolean(skipped[step.key]);
     const leading = done ? (
-      <span className="bg-foreground text-background flex size-8 items-center justify-center rounded-full">
-        <Check className="size-4" weight="bold" aria-hidden />
+      <span className="bg-status-available/12 text-status-available flex size-7 shrink-0 items-center justify-center rounded-full">
+        <Check className="size-3.5" weight="bold" aria-hidden />
       </span>
     ) : (
-      <span className="border-border text-muted-foreground flex size-8 items-center justify-center rounded-full border text-sm font-medium tabular-nums">
+      <span className="border-brand/40 text-brand flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums">
         {index + 1}
       </span>
     );
 
     const actions = !done ? (
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          className="w-full sm:w-auto"
-          render={<Link href={copy.href} />}
-        >
+      <div className="mt-2 flex flex-wrap items-center gap-1">
+        <Link href={copy.href} className={cn(buttonVariants({ size: "sm" }), "w-full sm:w-auto")}>
           {copy.cta}
-        </Button>
+        </Link>
         {step.optional ? (
           <Button
             type="button"
@@ -211,12 +221,21 @@ export function SetupChecklist({ setup, roomCount, className }: SetupChecklistPr
     ) : null;
 
     return (
-      <div key={step.key} data-testid={`setup-step-${step.key}`}>
-        <div className="hidden items-start gap-3 border-b py-4 first:pt-0 last:border-b-0 last:pb-0 md:flex">
+      <div key={step.key} data-testid={`setup-step-${step.key}`} className="min-w-0">
+        <div
+          className={cn(
+            "hidden items-start gap-3 md:flex",
+            emptyMode && "border-b py-4 first:pt-0 last:border-b-0 last:pb-0",
+          )}
+        >
           {leading}
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">{copy.title}</p>
-            <p className="text-muted-foreground mt-0.5 text-sm">{copy.description}</p>
+            <p className={cn("text-sm font-medium", done && !emptyMode && "text-muted-foreground")}>
+              {copy.title}
+            </p>
+            {emptyMode || !done ? (
+              <p className="text-muted-foreground mt-0.5 text-xs">{copy.description}</p>
+            ) : null}
             {actions}
           </div>
         </div>
@@ -235,7 +254,7 @@ export function SetupChecklist({ setup, roomCount, className }: SetupChecklistPr
   });
 
   const dismissRow =
-    requiredDone && !setup.dismissed ? (
+    emptyMode && requiredDone && !setup.dismissed ? (
       <div className="mt-4 flex justify-end border-t pt-4">
         <Button
           type="button"
@@ -262,7 +281,7 @@ export function SetupChecklist({ setup, roomCount, className }: SetupChecklistPr
   }
 
   return (
-    <Card data-testid="setup-checklist" className={className}>
+    <Card data-testid="setup-checklist" size="sm" className={className}>
       <CardHeader className="pb-0">
         {header}
         {!collapsed ? (
@@ -270,8 +289,8 @@ export function SetupChecklist({ setup, roomCount, className }: SetupChecklistPr
         ) : null}
       </CardHeader>
       {!collapsed ? (
-        <CardContent className="pt-4">
-          <div className="flex flex-col gap-3 md:gap-0">{steps}</div>
+        <CardContent className="pt-1">
+          <div className="flex flex-col gap-3 md:grid md:grid-cols-4 md:gap-4">{steps}</div>
           {dismissRow}
         </CardContent>
       ) : null}

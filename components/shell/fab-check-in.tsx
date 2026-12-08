@@ -26,12 +26,12 @@ export function FabCheckIn({ className, timezone, checkoutTime }: FabCheckInProp
         data-testid="fab-check-in"
         {...(!stickyPrimaryActive ? { "data-primary-action": true } : {})}
         className={cn(
-          "bg-primary text-primary-foreground absolute left-1/2 flex size-14 -translate-x-1/2 -translate-y-4 items-center justify-center rounded-full shadow-md active:scale-[0.98] active:opacity-90",
+          "bg-brand text-brand-foreground ring-card absolute left-1/2 flex size-14 -translate-x-1/2 -translate-y-4 items-center justify-center rounded-full shadow-[0_8px_18px_-6px_color-mix(in_oklch,var(--brand)_60%,transparent)] ring-4 transition-transform active:scale-95",
           className,
         )}
         onClick={() => setOpen(true)}
       >
-        <Plus className="size-6" weight="regular" aria-hidden />
+        <Plus className="size-6" weight="bold" aria-hidden />
       </button>
       <PickRoomSheet
         open={open}

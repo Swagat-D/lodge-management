@@ -4,7 +4,6 @@ import { DotsThreeOutline } from "@phosphor-icons/react";
 import type { FloorView, RoomAdminRow } from "@/lib/dto/layout";
 import { RoomsTable } from "@/components/layout-manager/rooms-table";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -54,10 +53,12 @@ export function FloorCard({
       <div className="flex items-center gap-2">
         <AccordionTrigger className="hover:no-underline">
           <div className="flex flex-wrap items-center gap-2 pr-2">
-            <span className="text-base font-semibold tracking-tight">{floor.name}</span>
-            <Badge variant="secondary">Level {floor.level}</Badge>
-            <span className="text-muted-foreground text-sm">
-              {rooms.length} {rooms.length === 1 ? "room" : "rooms"}
+            <span className="bg-paper font-display flex size-8 items-center justify-center rounded-md border text-sm font-semibold tabular-nums">
+              {floor.level}
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">{floor.name}</span>
+            <span className="text-muted-foreground text-sm tabular-nums">
+              · {rooms.length} {rooms.length === 1 ? "room" : "rooms"}
             </span>
           </div>
         </AccordionTrigger>
@@ -88,6 +89,7 @@ export function FloorCard({
           <Button
             type="button"
             variant="outline"
+            size="sm"
             data-testid={`add-room-${floor.level}`}
             onClick={onAddRoom}
           >
@@ -95,7 +97,8 @@ export function FloorCard({
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
+            size="sm"
             data-testid={`bulk-add-${floor.level}`}
             onClick={onBulkAdd}
           >

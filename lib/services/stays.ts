@@ -103,7 +103,10 @@ export async function checkIn(input: CheckInInput, actor: Actor): Promise<StayRe
     throw new AppError("CONFLICT", `Room ${room.number} is under maintenance.`);
   }
   if (input.guests.length > room.capacity) {
-    throw new AppError("CONFLICT", `Room ${room.number} allows at most ${room.capacity} guests.`);
+    throw new AppError(
+      "CONFLICT",
+      `Room ${room.number} allows at most ${room.capacity} ${room.capacity === 1 ? "guest" : "guests"}.`,
+    );
   }
 
   let created: StayDocument;
@@ -133,7 +136,7 @@ export async function checkIn(input: CheckInInput, actor: Actor): Promise<StayRe
     action: "STAY_CHECK_IN",
     entity: "stay",
     entityId: toId(created._id),
-    summary: `Checked in ${input.guests.length} guests to room ${room.number}`,
+    summary: `Checked in ${input.guests.length} ${input.guests.length === 1 ? "guest" : "guests"} to room ${room.number}`,
     meta: { roomId: toId(room._id), roomNumber: room.number, guestCount: input.guests.length },
   });
 
@@ -177,7 +180,10 @@ export async function addGuest(input: AddGuestInput, actor: Actor): Promise<Stay
   const room = await requireRoom(toId(stay.roomId));
 
   if (stay.guests.length >= room.capacity) {
-    throw new AppError("CONFLICT", `Room ${room.number} allows at most ${room.capacity} guests.`);
+    throw new AppError(
+      "CONFLICT",
+      `Room ${room.number} allows at most ${room.capacity} ${room.capacity === 1 ? "guest" : "guests"}.`,
+    );
   }
 
   if (input.guest.isPrimary) {
@@ -291,7 +297,7 @@ export async function moveStay(input: MoveStayInput, actor: Actor): Promise<Stay
   if (stay.guests.length > toRoom.capacity) {
     throw new AppError(
       "CONFLICT",
-      `Room ${toRoom.number} allows at most ${toRoom.capacity} guests.`,
+      `Room ${toRoom.number} allows at most ${toRoom.capacity} ${toRoom.capacity === 1 ? "guest" : "guests"}.`,
     );
   }
 

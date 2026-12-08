@@ -18,7 +18,7 @@ export function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
       data-testid="status-badge"
       data-status={status}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold",
         meta.badgeClass,
         size === "sm" && "px-1.5 text-[11px]",
       )}

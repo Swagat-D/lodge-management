@@ -1,17 +1,18 @@
 "use client";
 
-import { Link as LinkIcon, Plus, Trash } from "@phosphor-icons/react";
+import { Plus, Trash } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { revokeShareLinkAction } from "@/lib/actions/share";
 import type { ShareLinkView } from "@/lib/dto/share";
 import { useAction } from "@/hooks/use-action";
 import { CreateShareLinkDialog } from "@/components/settings/create-share-link-dialog";
+import { SettingsSection } from "@/components/settings/settings-section";
 import { ListCard } from "@/components/shell/list-card";
 import { ResponsiveSheet } from "@/components/shell/responsive-sheet";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,27 +39,23 @@ type ShareLinksCardProps = {
 };
 
 function stateBadge(state: ShareLinkView["state"]) {
-  if (state === "active") {
-    return (
-      <Badge
-        variant="outline"
-        className="border-status-available/30 bg-status-available/10 text-emerald-700 dark:text-emerald-400"
-      >
-        Active
-      </Badge>
-    );
-  }
-  if (state === "expired") {
-    return (
-      <Badge variant="outline" className="text-muted-foreground">
-        Expired
-      </Badge>
-    );
-  }
+  const live = state === "active";
   return (
-    <Badge variant="outline" className="text-muted-foreground">
-      Revoked
-    </Badge>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs whitespace-nowrap",
+        live ? "text-foreground" : "text-muted-foreground",
+      )}
+    >
+      <span
+        className={cn(
+          "size-2 rounded-full",
+          live ? "bg-status-available" : "ring-muted-foreground/60 ring-1 ring-inset",
+        )}
+        aria-hidden
+      />
+      {live ? "Live" : state === "expired" ? "Expired" : "Revoked"}
+    </span>
   );
 }
 
@@ -92,7 +89,7 @@ export function ShareLinksCard({ links, timezone }: ShareLinksCardProps) {
     <Button
       type="button"
       variant="outline"
-      className="min-h-11"
+      className="min-h-11 md:min-h-9"
       data-testid="create-share-link"
       onClick={() => {
         setCreateNonce((value) => value + 1);
@@ -106,92 +103,86 @@ export function ShareLinksCard({ links, timezone }: ShareLinksCardProps) {
 
   return (
     <>
-      <Card data-testid="share-links-card" className="mx-auto w-full max-w-2xl">
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1.5">
-            <CardTitle className="flex items-center gap-2">
-              <LinkIcon className="size-4" weight="regular" />
-              Share links
-            </CardTitle>
-            <CardDescription>
-              Give front-desk screens or staff a live, read-only view of room availability. Guest
-              details are never shown.
-            </CardDescription>
-          </div>
-          <div className="hidden md:block">{createButton}</div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="md:hidden">{createButton}</div>
-
-          {links.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No share links yet.</p>
-          ) : (
-            <>
-              <div className="hidden md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Label</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Created</TableHead>
-                      <TableHead>Expires</TableHead>
-                      <TableHead>Last opened</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {links.map((link) => (
-                      <TableRow key={link.id} data-testid={`share-link-row-${link.id}`}>
-                        <TableCell className="font-medium">{link.label}</TableCell>
-                        <TableCell>{stateBadge(link.state)}</TableCell>
-                        <TableCell className="text-muted-foreground text-sm">
-                          {formatDate(link.createdAt, timezone)}
-                          <span className="block text-xs">by {link.createdByName}</span>
-                        </TableCell>
-                        <TableCell>{expiresLabel(link, timezone)}</TableCell>
-                        <TableCell>{openedLabel(link)}</TableCell>
-                        <TableCell className="text-right">
-                          {link.state === "active" ? (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive min-h-11"
-                              data-testid={`revoke-share-link-${link.id}`}
-                              onClick={() => setRevokeTarget(link)}
-                            >
-                              Revoke
-                            </Button>
-                          ) : (
-                            <span className="text-muted-foreground text-sm">—</span>
-                          )}
-                        </TableCell>
+      <SettingsSection
+        data-testid="share-links-card"
+        title="Share links"
+        description="A live, read-only board of room availability for a lobby screen or staff phone. Guest details are never shown."
+        action={createButton}
+      >
+        <Card className="gap-0 py-0">
+          <CardContent className="space-y-4 p-0 max-md:p-3">
+            {links.length === 0 ? (
+              <p className="text-muted-foreground px-4 py-6 text-sm">
+                No links yet. Create one for the lobby screen.
+              </p>
+            ) : (
+              <>
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Label</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Created</TableHead>
+                        <TableHead>Expires</TableHead>
+                        <TableHead>Last opened</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                    </TableHeader>
+                    <TableBody>
+                      {links.map((link) => (
+                        <TableRow key={link.id} data-testid={`share-link-row-${link.id}`}>
+                          <TableCell className="font-medium">{link.label}</TableCell>
+                          <TableCell>{stateBadge(link.state)}</TableCell>
+                          <TableCell className="text-muted-foreground text-sm">
+                            {formatDate(link.createdAt, timezone)}
+                            <span className="block text-xs">by {link.createdByName}</span>
+                          </TableCell>
+                          <TableCell>{expiresLabel(link, timezone)}</TableCell>
+                          <TableCell>{openedLabel(link)}</TableCell>
+                          <TableCell className="text-right">
+                            {link.state === "active" ? (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive min-h-11"
+                                data-testid={`revoke-share-link-${link.id}`}
+                                onClick={() => setRevokeTarget(link)}
+                              >
+                                Revoke
+                              </Button>
+                            ) : (
+                              <span className="text-muted-foreground text-sm">—</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
 
-              <div className="space-y-2 md:hidden">
-                {links.map((link) => (
-                  <ListCard
-                    key={link.id}
-                    title={link.label}
-                    meta={stateBadge(link.state)}
-                    subtitle={`Expires ${expiresLabel(link, timezone)} · ${
-                      link.lastAccessedAt
-                        ? `Opened ${formatRelativeTime(link.lastAccessedAt)}`
-                        : "Never opened"
-                    }`}
-                    data-testid={`share-link-card-${link.id}`}
-                    onClick={() => setSelected(link)}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+                <div className="space-y-2 md:hidden">
+                  {links.map((link) => (
+                    <ListCard
+                      key={link.id}
+                      title={link.label}
+                      meta={stateBadge(link.state)}
+                      subtitle={`Expires ${expiresLabel(link, timezone)} · ${
+                        link.lastAccessedAt
+                          ? `Opened ${formatRelativeTime(link.lastAccessedAt)}`
+                          : "Never opened"
+                      }`}
+                      data-testid={`share-link-card-${link.id}`}
+                      onClick={() => setSelected(link)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </SettingsSection>
 
       {createOpen ? (
         <CreateShareLinkDialog key={createNonce} open={createOpen} onOpenChange={setCreateOpen} />

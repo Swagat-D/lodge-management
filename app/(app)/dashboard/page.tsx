@@ -7,22 +7,19 @@ import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardHome } from "@/components/onboarding/dashboard-home";
 
 async function DashboardContent() {
-  const home = await getDashboardHomeData();
+  // Both start at once; the board query is cheap to discard on an empty lodge.
+  const [home, data] = await Promise.all([getDashboardHomeData(), getDashboardForViewer()]);
 
   if (home.roomCount === 0) {
     return <DashboardHome data={home} board={null} />;
   }
 
-  const data = await getDashboardForViewer();
-  const canManageSetup = home.user.role === "SUPER_ADMIN" || home.user.role === "ADMIN";
   const canCheckIn = can(home.user.role, "stay:write");
 
   return (
     <DashboardClient
       data={data}
       checkoutTime={home.settings.checkoutTime}
-      setup={home.setup}
-      canManageSetup={canManageSetup}
       canCheckIn={canCheckIn}
     />
   );

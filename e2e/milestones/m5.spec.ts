@@ -42,7 +42,7 @@ test.describe("M5 milestone demo admin", () => {
     await expect(guestPage.getByTestId("share-board-tv")).toBeVisible();
     await expect(guestPage.getByText("Live availability")).toHaveCount(0);
     const fontSize = await guestPage.getByTestId("room-card-101").evaluate((el) => {
-      const num = el.querySelector(".font-mono");
+      const num = el.querySelector("[data-room-number]");
       return num ? Number.parseFloat(getComputedStyle(num).fontSize) : 0;
     });
     expect(fontSize).toBeGreaterThanOrEqual(24);

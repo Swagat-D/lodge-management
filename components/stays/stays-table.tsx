@@ -36,13 +36,15 @@ export function StaysTable({ items, timezone, tab }: StaysTableProps) {
 
   return (
     <>
-      <div className="hidden md:block" data-testid="stays-table">
+      <div
+        className="bg-card hidden overflow-hidden rounded-xl border md:block"
+        data-testid="stays-table"
+      >
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Room</TableHead>
               <TableHead>Guest</TableHead>
-              <TableHead>Phone</TableHead>
               <TableHead>Check-in</TableHead>
               <TableHead>{tab === "active" ? "Expected out" : "Checked out"}</TableHead>
               <TableHead>Nights</TableHead>
@@ -58,7 +60,7 @@ export function StaysTable({ items, timezone, tab }: StaysTableProps) {
                 <TableCell>
                   <Link
                     href={`/rooms/${stay.roomId}`}
-                    className="font-mono font-medium underline-offset-2 hover:underline"
+                    className="font-display hover:text-brand text-base font-semibold tabular-nums"
                     data-testid={`stay-room-link-${stay.roomNumber}`}
                   >
                     {stay.roomNumber}
@@ -66,18 +68,21 @@ export function StaysTable({ items, timezone, tab }: StaysTableProps) {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <span>{stay.primaryGuestName}</span>
+                    <span className="font-medium">{stay.primaryGuestName}</span>
                     {stay.guestCount > 1 ? (
-                      <Badge variant="secondary">+{stay.guestCount - 1}</Badge>
+                      <Badge variant="secondary" className="tabular-nums">
+                        +{stay.guestCount - 1}
+                      </Badge>
                     ) : null}
                   </div>
-                </TableCell>
-                <TableCell>
-                  <a href={`tel:${stay.primaryGuestPhone}`} className="hover:underline">
+                  <a
+                    href={`tel:${stay.primaryGuestPhone}`}
+                    className="text-muted-foreground hover:text-foreground text-xs tabular-nums"
+                  >
                     {stay.primaryGuestPhone}
                   </a>
                 </TableCell>
-                <TableCell className="tabular-nums">
+                <TableCell className="text-muted-foreground tabular-nums">
                   {formatDateTime(stay.checkInAt, timezone)}
                 </TableCell>
                 <TableCell className="tabular-nums">
@@ -120,7 +125,12 @@ export function StaysTable({ items, timezone, tab }: StaysTableProps) {
           <ListCard
             key={stay.id}
             href={`/rooms/${stay.roomId}`}
-            title={`Room ${stay.roomNumber} · ${stay.primaryGuestName}`}
+            title={stay.primaryGuestName}
+            leading={
+              <span className="bg-paper font-display flex size-11 items-center justify-center rounded-lg border text-base font-semibold tabular-nums">
+                {stay.roomNumber}
+              </span>
+            }
             meta={<StayStatusBadge status={stay.status} />}
             subtitle={`${stay.guestCount} ${stay.guestCount === 1 ? "guest" : "guests"} · out ${formatShortDate(
               stay.checkOutAt ?? stay.expectedCheckOutAt,

@@ -119,7 +119,7 @@ test.describe("stay lifecycle desktop", () => {
     await page.getByTestId("nights-1").click();
     await page.getByTestId("check-in-next").click();
     await page.getByTestId("check-in-submit").click();
-    await expect(page.getByText(/Checked in 1 guests to room 106/)).toBeVisible();
+    await expect(page.getByText(/Checked in 1 guest to room 106/)).toBeVisible();
     await closeOverlays(page);
 
     await visibleTestId(page, "room-card-106").click();
@@ -148,7 +148,7 @@ test.describe("stay lifecycle desktop", () => {
     await page.getByTestId("nights-1").click();
     await page.getByTestId("check-in-next").click();
     await page.getByTestId("check-in-submit").click();
-    await expect(page.getByText(/Checked in 1 guests to room 108/)).toBeVisible();
+    await expect(page.getByText(/Checked in 1 guest to room 108/)).toBeVisible();
     await closeOverlays(page);
 
     await visibleTestId(page, "room-card-108").click();
@@ -219,7 +219,7 @@ test.describe("stay lifecycle mobile", () => {
     await expect(page.getByTestId("check-in-submit")).toBeVisible();
     await expect(page.getByTestId("check-in-submit")).toBeEnabled({ timeout: 10_000 });
     await page.getByTestId("check-in-submit").click();
-    await expect(page.getByText(/Checked in 1 guests to room 107/)).toBeVisible();
+    await expect(page.getByText(/Checked in 1 guest to room 107/)).toBeVisible();
     await closeOverlays(page);
     await expect(visibleTestId(page, "room-card-107")).toHaveAttribute("data-status", "OCCUPIED");
   });

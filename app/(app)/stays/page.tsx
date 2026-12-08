@@ -7,17 +7,12 @@ type StaysPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-async function StaysContent({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
-  const data = await getStaysPage(searchParams);
+async function StaysContent({ searchParams }: { searchParams: StaysPageProps["searchParams"] }) {
+  const data = await getStaysPage(await searchParams);
   return <StaysScreen data={data} />;
 }
 
-export default async function StaysPage({ searchParams }: StaysPageProps) {
-  const params = await searchParams;
+export default function StaysPage({ searchParams }: StaysPageProps) {
   return (
     <Suspense
       fallback={
@@ -29,7 +24,7 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
         </div>
       }
     >
-      <StaysContent searchParams={params} />
+      <StaysContent searchParams={searchParams} />
     </Suspense>
   );
 }

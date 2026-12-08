@@ -2,16 +2,7 @@
 
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
-import { useSyncExternalStore } from "react";
-
-function subscribe(onStoreChange: () => void) {
-  const id = window.setInterval(onStoreChange, 1000);
-  return () => window.clearInterval(id);
-}
-
-function getNow() {
-  return Date.now();
-}
+import { useNow } from "@/hooks/use-now";
 
 type LiveClockProps = {
   timezone: string;
@@ -19,7 +10,7 @@ type LiveClockProps = {
 };
 
 export function LiveClock({ timezone, className }: LiveClockProps) {
-  const nowMs = useSyncExternalStore(subscribe, getNow, () => 0);
+  const nowMs = useNow(1000);
   const label =
     nowMs > 0 ? format(new TZDate(new Date(nowMs), timezone), "EEE, d MMM · h:mm:ss a") : "—";
 

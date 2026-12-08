@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BuildingOffice } from "@phosphor-icons/react";
 import {
   Sidebar,
   SidebarContent,
@@ -16,6 +15,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { UserMenu } from "@/components/layout/user-menu";
+import { LodgeSeal } from "@/components/shell/lodge-seal";
 import type { NavItem } from "@/components/shell/nav-config";
 import { NAV_ICONS } from "@/components/shell/nav-icons";
 import type { Role } from "@/lib/types";
@@ -42,10 +42,11 @@ export function AppSidebar({ lodgeName, groups, name, email, role, className }: 
               render={<Link href="/dashboard" prefetch />}
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-                <BuildingOffice className="size-5" weight="regular" aria-hidden />
-              </div>
-              <span className="truncate text-base font-semibold">{lodgeName}</span>
+              <LodgeSeal name={lodgeName} />
+              <span className="grid min-w-0 leading-tight">
+                <span className="font-display truncate text-base font-semibold">{lodgeName}</span>
+                <span className="text-muted-foreground truncate text-xs">Lodge Manager</span>
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

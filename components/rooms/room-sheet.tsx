@@ -246,7 +246,7 @@ export function RoomSheet({
       >
         <div data-testid="room-sheet" className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-mono text-2xl font-semibold tracking-tight md:hidden">
+            <h2 className="font-display text-2xl font-semibold tracking-tight md:hidden">
               {activeRoom.number}
             </h2>
             <StatusBadge status={activeRoom.status} />

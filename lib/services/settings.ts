@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { connectDB } from "@/lib/db/connect";
 import { Settings } from "@/lib/db/models/settings";
 import { toId, toIso } from "@/lib/db/serialize";
@@ -37,7 +38,8 @@ function mapSettings(doc: {
   };
 }
 
-export async function getSettings(): Promise<SettingsView> {
+/** Deduped per request: layout, page, setup status and today all ask for it. */
+export const getSettings = cache(async (): Promise<SettingsView> => {
   await connectDB();
   let doc = await Settings.findOne({ key: "lodge" }).lean();
   if (!doc) {
@@ -48,7 +50,7 @@ export async function getSettings(): Promise<SettingsView> {
     throw new Error("Failed to create settings singleton");
   }
   return mapSettings(doc);
-}
+});
 
 export type UpdateSettingsInput = {
   lodgeName?: string;

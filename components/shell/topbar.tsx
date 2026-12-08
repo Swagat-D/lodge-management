@@ -28,7 +28,7 @@ export function Topbar({ name, email, role, className }: TopbarProps) {
       className={cn(
         "flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear",
         "group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
-        "bg-background sticky top-0 z-30 hidden md:flex",
+        "bg-background/100 border-border/70 sticky top-0 z-30 hidden rounded-t-2xl md:flex",
         className,
       )}
     >
@@ -38,7 +38,7 @@ export function Topbar({ name, email, role, className }: TopbarProps) {
           orientation="vertical"
           className="mx-2 data-vertical:h-4 data-vertical:self-auto"
         />
-        <h1 className="min-w-0 truncate text-base font-medium">{title}</h1>
+        <p className="text-muted-foreground min-w-0 truncate text-sm font-medium">{title}</p>
         <div className="ml-auto flex items-center gap-2">
           <CommandPaletteHost />
           <LastUpdatedSlot />

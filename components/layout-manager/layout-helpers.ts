@@ -42,8 +42,12 @@ export function formatAmenitiesInput(amenities: string[]): string {
 export function roomStatusLabel(room: {
   isUnderMaintenance: boolean;
   hasActiveStay: boolean;
-}): "Active" | "Maintenance" | "Occupied" {
+}): "Available" | "Maintenance" | "Occupied" {
   if (room.isUnderMaintenance) return "Maintenance";
   if (room.hasActiveStay) return "Occupied";
-  return "Active";
+  return "Available";
+}
+
+export function capacityLabel(capacity: number): string {
+  return `Sleeps ${capacity}`;
 }

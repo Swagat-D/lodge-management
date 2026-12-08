@@ -35,13 +35,20 @@ export async function getToday(opts: {
 }): Promise<TodayData> {
   await connectDB();
   const now = opts.now ?? new Date();
+  // Only stays that can land in a bucket: in-house now, or checked in within the last 2 days
+  // (covers "arrived today" in any timezone). Previously scanned every stay ever recorded.
+  const recentCutoff = new Date(now.getTime() - 48 * 60 * 60 * 1000);
+  const relevant = {
+    status: { $ne: "CANCELLED" as const },
+    $or: [{ status: "ACTIVE" as const }, { checkInAt: { $gte: recentCutoff } }],
+  };
   const settings = await getSettings();
   const timezone = settings.timezone;
   const todayKey = lodgeDay(now, timezone);
 
   if (opts.mode === "restricted") {
     const stays = await Stay.aggregate<StayClock>([
-      { $match: { status: { $ne: "CANCELLED" } } },
+      { $match: relevant },
       {
         $project: {
           status: 1,
@@ -65,12 +72,13 @@ export async function getToday(opts: {
     return { mode: "restricted", counts: { overdue, dueToday, arrivedToday } };
   }
 
-  const stays = await Stay.find({ status: { $ne: "CANCELLED" } })
-    .select("roomId status checkInAt expectedCheckOutAt guests.fullName guests.isPrimary")
-    .lean<StayClock[]>()
-    .exec();
-
-  const rooms = await Room.find({ isArchived: false }).select("number").lean().exec();
+  const [stays, rooms] = await Promise.all([
+    Stay.find(relevant)
+      .select("roomId status checkInAt expectedCheckOutAt guests.fullName guests.isPrimary")
+      .lean<StayClock[]>()
+      .exec(),
+    Room.find({ isArchived: false }).select("number").lean().exec(),
+  ]);
   const numberById = new Map(rooms.map((room) => [toId(room._id), room.number] as const));
 
   const overdue: TodayRowFull[] = [];

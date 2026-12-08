@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { segmentItem, segmentTrack } from "@/components/shell/segmented";
 import { cn } from "@/lib/utils";
 
 type StaysFiltersProps = {
@@ -145,7 +146,10 @@ function StaysFiltersInner({
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2" data-testid="stays-tabs">
+      <div
+        className={cn(segmentTrack, "flex w-full md:inline-flex md:w-auto")}
+        data-testid="stays-tabs"
+      >
         {(
           [
             { id: "active", label: "Active", count: activeCount },
@@ -156,12 +160,8 @@ function StaysFiltersInner({
             key={tab.id}
             type="button"
             data-testid={`stays-tab-${tab.id}`}
-            className={cn(
-              "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium md:flex-none",
-              query.tab === tab.id
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-background text-foreground",
-            )}
+            aria-pressed={query.tab === tab.id}
+            className={segmentItem(query.tab === tab.id, "flex-1 md:flex-none")}
             onClick={() =>
               push({
                 tab: tab.id,
@@ -171,14 +171,7 @@ function StaysFiltersInner({
             }
           >
             {tab.label}
-            <span
-              className={cn(
-                "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
-                query.tab === tab.id ? "bg-background/20" : "bg-muted",
-              )}
-            >
-              {tab.count}
-            </span>
+            <span className="text-xs font-medium tabular-nums">{tab.count}</span>
           </button>
         ))}
       </div>
@@ -206,19 +199,21 @@ function StaysFiltersInner({
         </div>
       ) : null}
 
-      <div className="hidden flex-wrap items-end gap-3 md:flex">
+      <div className="hidden flex-wrap items-end gap-2 md:flex">
         <div className="relative min-w-[16rem] flex-1">
           <MagnifyingGlass className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search name, phone, ID or room"
-            className="h-11 pl-9"
+            className="bg-paper h-9 pl-9"
             data-testid="stays-search"
           />
         </div>
-        <div className="w-44 space-y-1">
-          <Label htmlFor="stays-floor">Floor</Label>
+        <div className="w-44">
+          <Label htmlFor="stays-floor" className="sr-only">
+            Floor
+          </Label>
           <Select
             value={query.floorId ?? "all"}
             onValueChange={(value) =>
@@ -227,7 +222,7 @@ function StaysFiltersInner({
           >
             <SelectTrigger
               id="stays-floor"
-              className="h-11 w-full"
+              className="h-9 w-full"
               data-testid="stays-floor"
               aria-label="Filter by floor"
             >
@@ -245,23 +240,27 @@ function StaysFiltersInner({
         </div>
         {query.tab === "past" ? (
           <>
-            <div className="space-y-1">
-              <Label htmlFor="stays-from">From</Label>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="stays-from" className="text-muted-foreground text-xs">
+                From
+              </Label>
               <Input
                 id="stays-from"
                 type="date"
-                className="h-11"
+                className="h-9 w-40"
                 data-testid="stays-from"
                 value={toDateInput(query.from)}
                 onChange={(event) => push({ from: event.target.value || undefined, page: "1" })}
               />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="stays-to">To</Label>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="stays-to" className="text-muted-foreground text-xs">
+                To
+              </Label>
               <Input
                 id="stays-to"
                 type="date"
-                className="h-11"
+                className="h-9 w-40"
                 data-testid="stays-to"
                 value={toDateInput(query.to)}
                 onChange={(event) => push({ to: event.target.value || undefined, page: "1" })}
@@ -282,7 +281,7 @@ function StaysFiltersInner({
           <Funnel className="size-4" />
           Filters
           {activeFilterCount > 0 ? (
-            <span className="bg-foreground text-background rounded-full px-1.5 text-xs">
+            <span className="bg-brand rounded-full px-1.5 text-xs text-white">
               {activeFilterCount}
             </span>
           ) : null}

@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { getSettings } from "@/lib/services/settings";
 import { navForRole } from "@/components/shell/nav-config";
 import { Page } from "@/components/shell/page";
-import { ListCard } from "@/components/shell/list-card";
+import { ListCard, ListGroup } from "@/components/shell/list-card";
 import { MoreSetupLinks } from "@/components/shell/more-setup-links";
 import { MoreThemeControl } from "@/components/shell/more-theme-control";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -32,15 +32,22 @@ async function MoreContent() {
   const { moreItems } = navForRole(user.role);
 
   return (
-    <Page title="More" lodgeName={settings.lodgeName} back={{ href: "/dashboard" }}>
+    <Page title="More" lodgeName={settings.lodgeName}>
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <ListCard
           title={user.name}
           subtitle={user.email}
-          meta={<Badge variant="secondary">{user.role.replaceAll("_", " ")}</Badge>}
+          meta={
+            <Badge
+              variant="outline"
+              className="border-brand/30 text-brand text-[0.625rem] tracking-wide"
+            >
+              {user.role.replaceAll("_", " ")}
+            </Badge>
+          }
           leading={
-            <Avatar className="size-10">
-              <AvatarFallback className="bg-muted text-foreground font-medium">
+            <Avatar className="size-11">
+              <AvatarFallback className="bg-paper text-foreground font-display border font-semibold">
                 {initials(user.name)}
               </AvatarFallback>
             </Avatar>
@@ -49,20 +56,12 @@ async function MoreContent() {
 
         <MoreSetupLinks items={moreItems} />
 
-        <section className="space-y-2">
-          <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide uppercase">
-            App
-          </h2>
-          <div className="flex flex-col gap-2">
-            <MoreThemeControl />
-            <ListCard title="Help" href="/more#help" subtitle="FAQ for common front-desk tasks" />
-          </div>
-        </section>
+        <ListGroup label="App">
+          <MoreThemeControl />
+        </ListGroup>
 
-        <section id="help" className="scroll-mt-24 space-y-2">
-          <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide uppercase">
-            Help
-          </h2>
+        <section id="help" className="scroll-mt-24 space-y-1.5">
+          <h2 className="text-muted-foreground px-1 text-xs font-medium">Help</h2>
           <div className="border-border bg-card rounded-xl border px-4">
             <Accordion>
               <AccordionItem value="check-in">
@@ -88,7 +87,8 @@ async function MoreContent() {
               <AccordionItem value="export">
                 <AccordionTrigger>How do I export reports?</AccordionTrigger>
                 <AccordionContent>
-                  Open Reports, choose a date range, then use Export to download CSV or Excel.
+                  Reports and exports are coming soon. Until then, the Stays list shows every past
+                  stay with date filters.
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
@@ -96,8 +96,12 @@ async function MoreContent() {
         </section>
 
         <form action={logoutAction}>
-          <button type="submit" className="w-full text-left" data-testid="logout-button">
-            <ListCard title="Log out" destructive />
+          <button
+            type="submit"
+            className="text-destructive bg-card active:bg-paper min-h-12 w-full rounded-xl border px-4 text-sm font-medium"
+            data-testid="logout-button"
+          >
+            Log out
           </button>
         </form>
       </div>

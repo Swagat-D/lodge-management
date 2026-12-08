@@ -40,7 +40,7 @@ export function BottomTabBar({
     <nav
       data-testid="bottom-tab-bar"
       className={cn(
-        "border-border bg-background fixed inset-x-0 bottom-0 z-40 border-t md:hidden",
+        "border-border bg-card fixed inset-x-0 bottom-0 z-40 border-t md:hidden",
         "pb-safe",
         className,
       )}
@@ -65,19 +65,22 @@ export function BottomTabBar({
               data-testid={tabTestId(tab.key)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "text-muted-foreground flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 px-1 active:scale-[0.98] active:opacity-90",
+                "text-muted-foreground relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 px-1 transition-colors active:scale-[0.97]",
                 active && "text-foreground",
               )}
             >
-              <span
-                className={cn(
-                  "flex h-7 w-14 items-center justify-center rounded-full",
-                  active && "bg-muted",
-                )}
-              >
+              {active ? (
+                <span
+                  aria-hidden
+                  className="bg-brand absolute top-0 left-1/2 h-0.75 w-6 -translate-x-1/2 rounded-b-full"
+                />
+              ) : null}
+              <span className="flex h-6 items-center justify-center">
                 <Icon className="size-5" weight={active ? "fill" : "regular"} aria-hidden />
               </span>
-              <span className="text-[11px] font-medium">{label}</span>
+              <span className={cn("text-[11px]", active ? "font-semibold" : "font-medium")}>
+                {label}
+              </span>
             </Link>
           );
         })}

@@ -73,6 +73,7 @@ export function LoginForm({ next }: LoginFormProps) {
                   name="email"
                   autoComplete="email"
                   inputMode="email"
+                  className="h-11"
                 />
               </FormControl>
               <FormMessage />
@@ -93,7 +94,7 @@ export function LoginForm({ next }: LoginFormProps) {
                     type={showPassword ? "text" : "password"}
                     name="password"
                     autoComplete="current-password"
-                    className="pr-10"
+                    className="h-11 pr-11"
                   />
                 </FormControl>
                 <button
@@ -117,7 +118,7 @@ export function LoginForm({ next }: LoginFormProps) {
 
         <Button
           type="submit"
-          className="w-full"
+          className="mt-2 h-11 w-full"
           disabled={pending}
           data-testid="login-submit"
           data-primary-action

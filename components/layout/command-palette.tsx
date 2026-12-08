@@ -148,7 +148,7 @@ export function CommandPaletteTrigger({ onOpen }: { onOpen: () => void }) {
       <span className="hidden lg:inline">Search</span>
       <span
         aria-hidden
-        className="bg-muted text-foreground/70 pointer-events-none hidden rounded px-1.5 font-mono text-[10px] font-medium sm:inline"
+        className="bg-muted text-foreground/70 font-display pointer-events-none hidden rounded px-1.5 text-[10px] font-medium sm:inline"
       >
         ⌘K
       </span>

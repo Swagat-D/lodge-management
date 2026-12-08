@@ -135,7 +135,7 @@ function MoveRoomDialogInner({ open, onOpenChange, stayId, fromRoomNumber }: Mov
                           setConfirming(true);
                         }}
                       >
-                        <span className="font-mono font-medium">{room.number}</span>
+                        <span className="font-display font-medium">{room.number}</span>
                         <span className="text-muted-foreground">
                           {roomTypeLabel(room.type)} · {room.capacity}
                         </span>

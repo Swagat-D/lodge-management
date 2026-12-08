@@ -6,7 +6,6 @@ import { format } from "date-fns";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import type { SetupStatus } from "@/lib/services/onboarding";
 import type { DashboardData } from "@/lib/dto/dashboard";
 import { ROOM_STATUSES, type RoomStatus } from "@/lib/types";
 import { AutoRefresh } from "@/components/dashboard/auto-refresh";
@@ -18,9 +17,7 @@ import { MobileHome } from "@/components/dashboard/mobile-home";
 import { PickRoomSheet } from "@/components/dashboard/pick-room-sheet";
 import { RestrictedPill } from "@/components/dashboard/restricted-pill";
 import { RoomListView } from "@/components/dashboard/room-list-view";
-import { StatusLegend } from "@/components/dashboard/status-legend";
 import { TodayPanel } from "@/components/dashboard/today-panel";
-import { SetupChecklist } from "@/components/onboarding/setup-checklist";
 import { CheckInDialog } from "@/components/rooms/check-in-dialog";
 import { RoomSheet, type RoomSheetRoom } from "@/components/rooms/room-sheet";
 import { EmptyState } from "@/components/common/empty-state";
@@ -66,8 +63,6 @@ function useDashboardView(): [DashboardViewMode, (next: DashboardViewMode) => vo
 type DashboardClientProps = {
   data: DashboardData;
   checkoutTime: string;
-  setup?: SetupStatus | null;
-  canManageSetup?: boolean;
   canCheckIn?: boolean;
 };
 
@@ -88,13 +83,7 @@ function findRoomWithFloor(
   return null;
 }
 
-function DashboardClientInner({
-  data,
-  checkoutTime,
-  setup,
-  canManageSetup = false,
-  canCheckIn = false,
-}: DashboardClientProps) {
+function DashboardClientInner({ data, checkoutTime, canCheckIn = false }: DashboardClientProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -175,7 +164,15 @@ function DashboardClientInner({
     new TZDate(new Date(data.generatedAt), data.timezone),
     "EEEE, d MMM yyyy",
   );
-  const description = `${data.lodgeName} · ${weekdayDate}`;
+  const description = (
+    <>
+      {data.lodgeName} · {weekdayDate} ·{" "}
+      <span className="text-brand inline-flex items-center gap-1 font-semibold">
+        <span className="bg-brand size-1.5 rounded-full motion-safe:animate-pulse" aria-hidden />
+        Live
+      </span>
+    </>
+  );
 
   const checkInButton = canCheckIn ? (
     <Button
@@ -184,8 +181,8 @@ function DashboardClientInner({
       data-testid="dashboard-check-in"
       onClick={() => setPickerOpen(true)}
     >
-      <Plus className="size-4" weight="regular" />
-      Check in
+      <Plus className="size-4" weight="bold" />
+      Check in guest
     </Button>
   ) : undefined;
 
@@ -200,11 +197,7 @@ function DashboardClientInner({
     >
       <AutoRefresh generatedAt={data.generatedAt} paused={overlayOpen} />
 
-      {canManageSetup && setup ? (
-        <SetupChecklist setup={setup} roomCount={data.kpis.totalRooms} className="mb-2" />
-      ) : null}
-
-      <div className="space-y-4 md:space-y-6">
+      <div className="space-y-4">
         <KpiCards kpis={data.kpis} activeStatus={status} onStatusClick={onStatusClick} />
         <TodayPanel
           today={data.today}
@@ -213,7 +206,6 @@ function DashboardClientInner({
           variant="web"
           canCheckOut={canCheckIn}
         />
-        <StatusLegend kpis={data.kpis} />
         <DashboardToolbar
           mode={data.mode}
           q={q}
@@ -257,6 +249,7 @@ function DashboardClientInner({
                 floor={floor}
                 mode={data.mode}
                 timezone={data.timezone}
+                nowIso={data.generatedAt}
                 onSelectRoom={setSelectedId}
               />
             ))}

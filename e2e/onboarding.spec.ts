@@ -47,13 +47,11 @@ test.describe("onboarding desktop", () => {
     await page.getByTestId("bulk-rooms-submit").click();
     await expect(page.getByText("Added 5 rooms to First")).toBeVisible();
 
+    // Once rooms exist the setup guide gives way to the live board (product decision, Dec 2026).
     await page.goto("/dashboard");
-    await expect(page.getByTestId("setup-step-profile")).toContainText("Lodge profile");
-    await expect(page.getByTestId("setup-step-profile").locator("svg").first()).toBeVisible();
-    const profileStep = page.getByTestId("setup-step-profile");
-    const roomsStep = page.getByTestId("setup-step-rooms");
-    await expect(profileStep.getByRole("link", { name: "Edit profile" })).toHaveCount(0);
-    await expect(roomsStep.getByRole("link", { name: "Add rooms" })).toHaveCount(0);
+    await expect(visibleTestId(page, "room-card-101")).toBeVisible();
+    await expect(visibleTestId(page, "room-card-105")).toBeVisible();
+    await expect(page.getByTestId("setup-checklist")).toHaveCount(0);
     await expect(page.getByTestId("app-sidebar")).toContainText("Moonlight Lodge");
   });
 });

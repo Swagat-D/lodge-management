@@ -60,7 +60,7 @@ export function RoomListView({ floors, mode, timezone, onSelectRoom }: RoomListV
                     className="hover:bg-muted/50 h-12 cursor-pointer"
                     onClick={() => onSelectRoom(room.id)}
                   >
-                    <TableCell className="font-mono font-medium tabular-nums">
+                    <TableCell className="font-display font-medium tabular-nums">
                       {room.number}
                     </TableCell>
                     <TableCell>{roomTypeLabel(room.type)}</TableCell>

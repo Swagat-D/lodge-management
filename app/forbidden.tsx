@@ -1,21 +1,18 @@
 import Link from "next/link";
-import { ShieldWarning } from "@phosphor-icons/react/dist/ssr";
-import { EmptyState } from "@/components/common/empty-state";
-import { Button } from "@/components/ui/button";
+import { StatusPage } from "@/components/common/status-page";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function ForbiddenPage() {
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
-      <EmptyState
-        icon={ShieldWarning}
-        title="You don't have access to this page"
-        description="Ask an admin if you need a different role."
-        action={
-          <Button render={<Link href="/dashboard" />} variant="outline">
-            Back to dashboard
-          </Button>
-        }
-      />
-    </main>
+    <StatusPage
+      stamp="Restricted"
+      title="You don't have access to this page"
+      description="Your role can't open this page. Ask an admin if you need it."
+      action={
+        <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+          Back to dashboard
+        </Link>
+      }
+    />
   );
 }

@@ -146,7 +146,7 @@ export function CreateShareLinkDialog({ open, onOpenChange }: CreateShareLinkDia
             readOnly
             value={created.url}
             data-testid="share-link-url"
-            className="font-mono text-sm"
+            className="font-display text-sm"
           />
           <div className="flex justify-center rounded-xl border p-4" data-testid="share-link-qr">
             <QRCodeSVG value={created.url} size={160} />

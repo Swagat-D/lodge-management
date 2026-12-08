@@ -57,7 +57,7 @@ export function ListCard({
   );
 
   const classes = cn(
-    "border-border bg-card flex min-h-16 w-full items-center gap-3 rounded-xl border p-4 text-left active:scale-[0.98] active:opacity-90",
+    "border-border bg-card flex min-h-16 w-full items-center gap-3 rounded-xl border p-4 text-left transition-[transform,background-color] active:scale-[0.99] active:bg-paper",
     className,
   );
 
@@ -81,5 +81,27 @@ export function ListCard({
     <div className={classes} data-testid={testId}>
       {content}
     </div>
+  );
+}
+
+/** Inset grouped list: one card, hairline dividers, rows flatten into it (Settings-app pattern). */
+export function ListGroup({
+  label,
+  children,
+  className,
+  id,
+}: {
+  label?: string;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <section id={id} className={cn("space-y-1.5", className)}>
+      {label ? <h2 className="text-muted-foreground px-1 text-xs font-medium">{label}</h2> : null}
+      <div className="bg-card divide-border divide-y overflow-hidden rounded-xl border [&>*]:min-h-13 [&>*]:rounded-none [&>*]:border-0 [&>*]:py-3 [&>form>*]:rounded-none [&>form>*]:border-0">
+        {children}
+      </div>
+    </section>
   );
 }

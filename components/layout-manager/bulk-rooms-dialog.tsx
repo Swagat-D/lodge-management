@@ -328,7 +328,7 @@ export function BulkRoomsDialog({
                     <span
                       key={number}
                       className={cn(
-                        "inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs",
+                        "font-display inline-flex items-center rounded-md border px-2 py-0.5 text-xs",
                         conflict
                           ? "border-foreground bg-background text-foreground font-medium"
                           : "border-border bg-background text-foreground",

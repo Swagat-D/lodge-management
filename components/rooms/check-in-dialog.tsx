@@ -141,7 +141,8 @@ function CheckInDialogInner({
 
   const { run, isPending } = useAction(checkInAction, {
     form: form as never,
-    successMessage: (data) => `Checked in ${data.guests.length} guests to room ${roomNumber}`,
+    successMessage: (data) =>
+      `Checked in ${data.guests.length} ${data.guests.length === 1 ? "guest" : "guests"} to room ${roomNumber}`,
     onSuccess: () => {
       onOpenChange(false);
       router.refresh();

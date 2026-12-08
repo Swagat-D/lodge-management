@@ -62,11 +62,23 @@ export async function createSessionRecord(
 
 export async function getUserBySessionToken(token: string): Promise<SessionUser | null> {
   await connectDB();
-  const session = await Session.findOne({ tokenHash: hashToken(token) }).lean();
-  if (!session || session.expiresAt.getTime() <= Date.now()) {
-    return null;
-  }
-  const user = await User.findById(session.userId).lean();
+  // One round trip: session + its user via $lookup (was two sequential queries).
+  const [row] = await Session.aggregate<{
+    user?: Parameters<typeof toSessionUser>[0] & { isActive: boolean };
+  }>([
+    { $match: { tokenHash: hashToken(token), expiresAt: { $gt: new Date() } } },
+    { $limit: 1 },
+    {
+      $lookup: {
+        from: User.collection.name,
+        localField: "userId",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    { $project: { user: { $first: "$user" } } },
+  ]);
+  const user = row?.user;
   if (!user || !user.isActive) {
     return null;
   }

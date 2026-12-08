@@ -2,7 +2,7 @@
 
 import type { ActiveStayView } from "@/lib/dto/stays";
 import { formatDateTime, formatDate } from "@/lib/utils/dates";
-import { nightsBetween } from "@/components/rooms/stay-helpers";
+import { stayProgress } from "@/components/dashboard/room-card";
 
 type StaySummaryProps = {
   stay: ActiveStayView;
@@ -10,11 +10,15 @@ type StaySummaryProps = {
 };
 
 export function StaySummary({ stay, timezone }: StaySummaryProps) {
-  const totalNights = nightsBetween(stay.checkInAt, stay.expectedCheckOutAt, timezone);
-  const nightsSoFar = nightsBetween(stay.checkInAt, new Date().toISOString(), timezone);
+  const { night, nights, fraction } = stayProgress(
+    stay.checkInAt,
+    stay.expectedCheckOutAt,
+    new Date().toISOString(),
+    timezone,
+  );
 
   return (
-    <div className="bg-muted/40 space-y-2 rounded-xl border p-4 text-sm">
+    <div className="bg-paper space-y-3 rounded-xl border p-4 text-sm">
       <div className="flex flex-wrap justify-between gap-2">
         <div>
           <p className="text-muted-foreground text-xs">Checked in</p>
@@ -25,12 +29,20 @@ export function StaySummary({ stay, timezone }: StaySummaryProps) {
           <p className="font-medium">{formatDateTime(stay.expectedCheckOutAt, timezone)}</p>
         </div>
       </div>
-      <p className="text-muted-foreground">
-        {nightsSoFar} of {totalNights} {totalNights === 1 ? "night" : "nights"}
-        <span className="sr-only">
-          , expected out {formatDate(stay.expectedCheckOutAt, timezone)}
+      <div>
+        <span className="bg-border block h-1 overflow-hidden rounded-full" aria-hidden>
+          <span
+            className="bg-brand block h-full rounded-full"
+            style={{ width: `${Math.round(fraction * 100)}%` }}
+          />
         </span>
-      </p>
+        <p className="text-muted-foreground mt-1.5 text-xs">
+          Night {night} of {nights}
+          <span className="sr-only">
+            , expected out {formatDate(stay.expectedCheckOutAt, timezone)}
+          </span>
+        </p>
+      </div>
       {stay.purpose ? (
         <p>
           <span className="text-muted-foreground">Purpose: </span>

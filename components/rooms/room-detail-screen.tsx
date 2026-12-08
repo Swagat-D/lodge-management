@@ -141,7 +141,7 @@ export function RoomDetailScreen({ data }: { data: RoomDetailScreenData }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 rounded-xl border p-4">
             <div>
-              <p className="font-mono text-2xl font-semibold tracking-tight">{room.number}</p>
+              <p className="font-display text-2xl font-semibold tracking-tight">{room.number}</p>
               <p className="text-muted-foreground text-sm">{description}</p>
             </div>
             <StatusBadge status={room.status} />

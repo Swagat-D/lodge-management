@@ -86,7 +86,7 @@ describe("stays service", () => {
 
     const audit = await AuditLog.findOne({ action: "STAY_CHECK_IN", entityId: stay.id }).lean();
     expect(audit).toBeTruthy();
-    expect(audit!.summary).toBe("Checked in 1 guests to room 101");
+    expect(audit!.summary).toBe("Checked in 1 guest to room 101");
     const blob = JSON.stringify(audit);
     expect(blob).not.toContain("Aarav Sharma");
     expect(blob).not.toContain("9876500001");
@@ -329,7 +329,7 @@ describe("stays service", () => {
       moveStay({ stayId: moved.id, toRoomId: roomSmall.id }, actor),
     ).rejects.toMatchObject({
       code: "CONFLICT",
-      message: "Room 301 allows at most 1 guests.",
+      message: "Room 301 allows at most 1 guest.",
     });
   });
 

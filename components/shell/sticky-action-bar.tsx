@@ -13,7 +13,7 @@ export function StickyActionBar({ children, aboveTabBar = true, className }: Sti
       <div
         data-testid="sticky-action-bar"
         className={cn(
-          "border-border bg-background fixed inset-x-0 z-30 border-t p-3 md:static md:z-auto md:mt-6 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0",
+          "border-border bg-card fixed inset-x-0 z-30 border-t p-3 md:static md:z-auto md:mt-6 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0",
           aboveTabBar
             ? "bottom-[calc(64px+env(safe-area-inset-bottom))] md:bottom-auto"
             : "pb-safe bottom-0 md:bottom-auto md:pb-0",

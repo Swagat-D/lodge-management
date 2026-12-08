@@ -32,7 +32,7 @@ test.describe("journeys", () => {
     await visibleTestId(page, "nights-1").tap();
     await visibleTestId(page, "check-in-next").tap();
     await visibleTestId(page, "check-in-submit").tap();
-    await expect(page.getByText(/Checked in 1 guests to room 105/)).toBeVisible();
+    await expect(page.getByText(/Checked in 1 guest to room 105/)).toBeVisible();
     await expect(visibleTestId(page, "room-card-105")).toHaveAttribute("data-status", "OCCUPIED");
   });
 

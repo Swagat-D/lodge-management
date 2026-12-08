@@ -89,9 +89,9 @@ function PickRoomBody({ onPick }: { onPick: (room: AvailableRoomOption) => void 
               className="border-border bg-card flex min-h-16 flex-col items-start justify-center rounded-xl border p-3 text-left active:scale-[0.98]"
               onClick={() => onPick(room)}
             >
-              <span className="font-mono text-xl font-semibold tabular-nums">{room.number}</span>
+              <span className="font-display text-xl font-semibold tabular-nums">{room.number}</span>
               <span className="text-muted-foreground text-sm">
-                {roomTypeLabel(room.type)} · {room.capacity} guests
+                {roomTypeLabel(room.type)} · sleeps {room.capacity}
               </span>
             </button>
           ))}
