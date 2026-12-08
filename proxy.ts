@@ -1,0 +1,37 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
+
+function isPublicPath(pathname: string): boolean {
+  if (pathname === "/login" || pathname === "/design") return true;
+  if (pathname.startsWith("/share/")) return true;
+  if (pathname === "/api/test-reset") return true;
+  return false;
+}
+
+function withSecurityHeaders(response: NextResponse): NextResponse {
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  return response;
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+
+  if (!isPublicPath(pathname)) {
+    const session = request.cookies.get(SESSION_COOKIE)?.value;
+    if (!session) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.search = "";
+      loginUrl.searchParams.set("next", `${pathname}${search}`);
+      return withSecurityHeaders(NextResponse.redirect(loginUrl));
+    }
+  }
+
+  return withSecurityHeaders(NextResponse.next());
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+};

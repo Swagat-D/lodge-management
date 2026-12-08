@@ -1,11 +1,18 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
+import { seedDatabase } from "@/lib/seed";
 
 async function main() {
   const rs = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const uri = rs.getUri("lodge_e2e");
 
-  // M1.2: connect mongoose, await seedDatabase(), disconnect
+  process.env.MONGODB_URI = uri;
+  process.env.E2E = "1";
+
+  await mongoose.connect(uri);
+  await seedDatabase();
+  await mongoose.disconnect();
 
   const child: ChildProcess = spawn("npx", ["next", "start", "-p", "3100"], {
     stdio: "inherit",

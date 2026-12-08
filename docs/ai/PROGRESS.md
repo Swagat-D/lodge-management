@@ -11,7 +11,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 
 ## M1 — Auth & app shell · `sprints/M1-auth-and-shell/`
 - [x] 1.1 Database connection & models — `1.1-db-models.md`
-- [ ] 1.2 Auth core, login, proxy, seed — `1.2-auth-core.md`
+- [x] 1.2 Auth core, login, proxy, seed — `1.2-auth-core.md`
 - [ ] 1.3 Responsive app shell (web + mobile app) — `1.3-responsive-app-shell.md`
 - [ ] 1.4 User management — `1.4-user-management.md`
 - [ ] **Milestone M1 demo**
@@ -62,3 +62,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 0.2: shadcn v4 defaults to base-nova (not new-york); registry `form` is empty so added RHF `form.tsx` + `field`; dark primary uses light indigo + dark label for AA. UI-QA: passed (3 fixes).
 - M0 demo: e2e/milestones/m0.spec.ts covers desktop badges/cards, dark+axe, mobile drawer (project-scoped skips).
 - 1.1: Cached connectDB + 8 models with one_active_stay_per_room partial unique index; Model.init() in setup-db.
+- 1.2: DB sessions + proxy + seed; getSessionUser awaits connection() for Cache Components; smoke.spec updated for /→login redirect; test-reset 404 unit-tested.
