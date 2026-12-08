@@ -62,7 +62,7 @@ export function UsersTable({
                       {initials(user.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="min-w-0">
+                  <div className="max-w-48 min-w-0 lg:max-w-xs">
                     <p className="truncate text-sm font-medium">{user.name}</p>
                     <p className="text-muted-foreground truncate text-xs">{user.email}</p>
                   </div>
