@@ -15,7 +15,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] 1.3 Responsive app shell (web + mobile app) — `1.3-responsive-app-shell.md`
 - [x] 1.4 Visual reset (light, flat, dashboard-01 style) — `1.4-visual-reset.md`
 - [x] 1.5 User management — `1.5-user-management.md`
-- [ ] **Milestone M1 demo**
+- [x] **Milestone M1 demo**
 
 ## M2 — Lodge setup · `sprints/M2-lodge-setup/`
 - [ ] 2.1 Floor & room services/actions — `2.1-layout-services.md`
@@ -67,3 +67,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 1.3: Dual shell (sidebar/topbar ≥md, AppHeader/tabs/FAB <md); PageHeader visible by default so /design ThemeToggle works on mobile, hidden via `<Page>` on app routes. UI-QA: passed (1 fix).
 - 1.4: Zinc tokens (no indigo); single ThemeToggle + More Switch; Phosphor outside ui/; shell matches dashboard-01 inset; logout e2e restores admin storage. UI-QA: passed (4 fixes).
 - 1.5: /users T2 (table ≥768, cards+sheet <768); FAB drops data-primary-action when StickyActionBar has one; E2E seed uses SEED_PASSWORD for superadmin. UI-QA: passed (3 fixes).
+- M1 demo: e2e/milestones/m1.spec.ts covers desktop redirect/sidebar + staff create/forbidden, mobile admin tabs/logout + staff tabs/no FAB (project-scoped skips).
