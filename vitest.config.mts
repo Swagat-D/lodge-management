@@ -17,7 +17,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     globalSetup: ["tests/global-setup.ts"],
-    setupFiles: ["tests/setup-db.ts"],
+    setupFiles: ["tests/setup-db.ts", "tests/setup-jest-dom.ts"],
     env: { TZ: "UTC" },
     testTimeout: 20000,
     hookTimeout: 120000,
