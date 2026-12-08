@@ -63,8 +63,8 @@ test.describe("M3 milestone demo admin", () => {
 
     await visibleTestId(page, "room-card-105").click();
     await expect(page.getByTestId("room-sheet")).toBeVisible();
-    await expect(page.getByText("M3 Guest One")).toBeVisible();
-    await expect(page.getByText("M3 Guest Two")).toBeVisible();
+    await expect(page.getByTestId("room-sheet").getByText("M3 Guest One")).toBeVisible();
+    await expect(page.getByTestId("room-sheet").getByText("M3 Guest Two")).toBeVisible();
     await expect(visibleTestId(page, "action-add-guest")).toBeDisabled();
 
     await visibleTestId(page, "action-extend").click();

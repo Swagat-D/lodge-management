@@ -362,3 +362,31 @@ export async function setMaintenance(input: MaintenanceInput, actor: Actor): Pro
   });
   return view;
 }
+
+export type AvailableRoomOption = {
+  id: string;
+  number: string;
+  floorName: string;
+  type: RoomType;
+  capacity: number;
+};
+
+export async function listAvailableRooms(): Promise<AvailableRoomOption[]> {
+  await connectDB();
+  const rooms = await Room.find({ isArchived: false, isUnderMaintenance: false }).lean().exec();
+  const floors = await Floor.find({ isArchived: false }).select("name").lean().exec();
+  const floorName = new Map(floors.map((floor) => [toId(floor._id), floor.name] as const));
+  const active = await Stay.find({ status: "ACTIVE" }).select("roomId").lean().exec();
+  const taken = new Set(active.map((stay) => toId(stay.roomId)));
+
+  return rooms
+    .filter((room) => !taken.has(toId(room._id)) && floorName.has(toId(room.floorId)))
+    .map((room) => ({
+      id: toId(room._id),
+      number: room.number,
+      floorName: floorName.get(toId(room.floorId)) ?? "",
+      type: room.type,
+      capacity: room.capacity,
+    }))
+    .sort((a, b) => naturalRoomNumberCompare(a.number, b.number));
+}

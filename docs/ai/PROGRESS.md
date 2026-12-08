@@ -32,7 +32,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 ## M4 — Dashboard · `sprints/M4-dashboard/`
 - [x] 4.1 Dashboard data — `4.1-dashboard-data.md`
 - [x] 4.2 Dashboard (web mode) — `4.2-dashboard-web.md`
-- [ ] 4.3 Dashboard (app mode) & Today panel — `4.3-dashboard-app-and-today.md`
+- [x] 4.3 Dashboard (app mode) & Today panel — `4.3-dashboard-app-and-today.md`
 - [ ] **Milestone M4 demo**
 
 ## M5 — Sharing · `sprints/M5-sharing/`
@@ -78,3 +78,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - M3 demo: e2e/milestones/m3.spec.ts covers 105 lifecycle+capacity, 106→210 move (desktop), 107 drawer check-in + stays card (mobile), staff 101 status-only.
 - 4.1: getDashboard ≤4 queries; restricted stays aggregate guestCount only; temp board now uses getDashboardForViewer.
 - 4.2: Web dashboard KPIs/toolbar/grid+list/⌘K/auto-refresh; filter state in local+URL; removed RoomGridInteractive. UI-QA: passed (3 fixes: tap targets, kbd contrast, URL race).
+- 4.3: Today counts/rows + mobile home (chips, floor segments, tiles, FAB picker); web and app trees are exclusive after mount. Sidebar stays mounted when the breakpoint resolves so the page is not duplicated. UI-QA: passed (3 fixes: tile fit, dark column contrast, guest name scoped to sheet).

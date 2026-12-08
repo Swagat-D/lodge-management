@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/lib/actions/_run";
 import { requirePermission } from "@/lib/auth/guards";
+import { listAvailableRooms } from "@/lib/services/rooms";
 import {
   addGuest,
   cancelStay,
@@ -121,6 +122,14 @@ export async function cancelStayAction(input: unknown) {
 const listMoveTargetsSchema = z.object({
   stayId: objectIdSchema,
 });
+
+export async function listAvailableRoomsAction(input?: unknown) {
+  return runAction(async () => {
+    await requirePermission("stay:write");
+    z.object({}).parse(input ?? {});
+    return listAvailableRooms();
+  });
+}
 
 export async function listMoveTargetsAction(input: unknown) {
   return runAction(async () => {

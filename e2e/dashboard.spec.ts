@@ -9,6 +9,10 @@ function visibleTestId(page: Page, testId: string) {
   return page.locator(`[data-testid="${testId}"]`).filter({ visible: true });
 }
 
+function webOnly(info: { project: { name: string } }) {
+  test.skip(info.project.name === "mobile", "web layout; app mode is dashboard-app.spec");
+}
+
 test.beforeAll(async ({ request }) => {
   await resetDb(request);
 });
@@ -16,7 +20,8 @@ test.beforeAll(async ({ request }) => {
 test.describe("dashboard admin", () => {
   test.use({ storageState: AUTH.admin });
 
-  test("KPIs show seeded values", async ({ page }) => {
+  test("KPIs show seeded values", async ({ page }, info) => {
+    webOnly(info);
     await page.goto("/dashboard");
     await expect(visibleTestId(page, "kpi-totalRooms-value")).toHaveText("30");
     await expect(visibleTestId(page, "kpi-available-value")).toHaveText("25");
@@ -38,7 +43,8 @@ test.describe("dashboard admin", () => {
     await expect(visibleTestId(page, "room-card-102")).toHaveAttribute("data-status", "AVAILABLE");
   });
 
-  test("status chip filters rooms", async ({ page }) => {
+  test("status chip filters rooms", async ({ page }, info) => {
+    webOnly(info);
     await page.goto("/dashboard");
     await visibleTestId(page, "status-filter-OCCUPIED").click();
     await expect(page.locator('[data-testid^="room-card-"]').filter({ visible: true })).toHaveCount(
@@ -50,7 +56,8 @@ test.describe("dashboard admin", () => {
     );
   });
 
-  test("search by guest name finds room 209", async ({ page }) => {
+  test("search by guest name finds room 209", async ({ page }, info) => {
+    webOnly(info);
     await page.goto("/dashboard");
     await visibleTestId(page, "dashboard-search").fill("vikram");
     await expect(visibleTestId(page, "room-card-209")).toBeVisible();
@@ -59,7 +66,8 @@ test.describe("dashboard admin", () => {
     );
   });
 
-  test("filters persist in URL after reload", async ({ page }) => {
+  test("filters persist in URL after reload", async ({ page }, info) => {
+    webOnly(info);
     await page.goto("/dashboard");
     await visibleTestId(page, "status-filter-OCCUPIED").click();
     await visibleTestId(page, "dashboard-search").fill("vikram");
@@ -72,7 +80,8 @@ test.describe("dashboard admin", () => {
     await expect(visibleTestId(page, "room-card-209")).toBeVisible();
   });
 
-  test("list view toggle", async ({ page }) => {
+  test("list view toggle", async ({ page }, info) => {
+    webOnly(info);
     await page.goto("/dashboard");
     await visibleTestId(page, "view-list").click();
     await expect(visibleTestId(page, "room-list-view")).toBeVisible();
@@ -101,12 +110,12 @@ test.describe("dashboard admin", () => {
   test("no horizontal overflow on mobile", async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "mobile only");
     await page.goto("/dashboard");
-    await expect(visibleTestId(page, "kpi-totalRooms")).toBeVisible();
+    await expect(visibleTestId(page, "kpi-available")).toBeVisible();
     await runUiQa(page);
   });
 
   test("a11y and screenshots", async ({ page }, info) => {
-    test.skip(info.project.name === "tablet", "covered on desktop and mobile");
+    test.skip(info.project.name !== "desktop", "desktop web layout; app snaps are home-app");
     test.setTimeout(60_000);
     await page.goto("/dashboard");
     await expect(visibleTestId(page, "kpi-totalRooms")).toBeVisible();

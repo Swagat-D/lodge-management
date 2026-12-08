@@ -34,7 +34,7 @@ test("no gradients or blur on login, dashboard, more, design", async ({ page, br
   const adminPage = await admin.newPage();
   await adminPage.goto("/dashboard");
   await expect(adminPage).toHaveURL(/\/dashboard/);
-  await expect(adminPage.getByRole("heading", { name: "Dashboard" }).first()).toBeVisible();
+  await expect(adminPage.getByRole("heading", { name: /Dashboard|Home/ }).first()).toBeVisible();
   await runUiQa(adminPage);
   await snap(adminPage, "reset-dashboard");
 

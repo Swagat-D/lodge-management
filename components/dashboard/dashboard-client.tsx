@@ -5,25 +5,27 @@ import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import type { SetupStatus } from "@/lib/services/onboarding";
 import type { DashboardData } from "@/lib/dto/dashboard";
-import type { AdminRoomView, RestrictedRoomView } from "@/lib/dto/rooms";
 import { ROOM_STATUSES, type RoomStatus } from "@/lib/types";
 import { AutoRefresh } from "@/components/dashboard/auto-refresh";
+import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardToolbar, type DashboardViewMode } from "@/components/dashboard/dashboard-toolbar";
 import { FloorSection } from "@/components/dashboard/floor-section";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
+import { MobileHome } from "@/components/dashboard/mobile-home";
+import { PickRoomSheet } from "@/components/dashboard/pick-room-sheet";
 import { RoomListView } from "@/components/dashboard/room-list-view";
 import { StatusLegend } from "@/components/dashboard/status-legend";
+import { TodayPanel } from "@/components/dashboard/today-panel";
 import { SetupChecklist } from "@/components/onboarding/setup-checklist";
 import { CheckInDialog } from "@/components/rooms/check-in-dialog";
 import { RoomSheet, type RoomSheetRoom } from "@/components/rooms/room-sheet";
 import { EmptyState } from "@/components/common/empty-state";
 import { Page } from "@/components/shell/page";
-import { ResponsiveDialog } from "@/components/shell/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import { filterRooms } from "@/lib/utils/filter-rooms";
-import { roomTypeLabel } from "@/components/layout-manager/layout-helpers";
 
 const VIEW_KEY = "dashboard:view";
 const VIEW_EVENT = "dashboard-view-change";
@@ -165,15 +167,6 @@ function DashboardClientInner({
     return base;
   }, [data.floors]);
 
-  const availableRooms = useMemo(
-    () =>
-      data.floors
-        .flatMap((floor) => floor.rooms)
-        .filter((room) => room.status === "AVAILABLE")
-        .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })),
-    [data.floors],
-  );
-
   const selected = findRoomWithFloor(data.floors, selectedId);
   const overlayOpen = Boolean(selected) || pickerOpen || Boolean(checkInRoom);
 
@@ -211,6 +204,13 @@ function DashboardClientInner({
 
       <div className="space-y-4 md:space-y-6">
         <KpiCards kpis={data.kpis} activeStatus={status} onStatusClick={onStatusClick} />
+        <TodayPanel
+          today={data.today}
+          data={data}
+          timezone={data.timezone}
+          variant="web"
+          canCheckOut={canCheckIn}
+        />
         <StatusLegend kpis={data.kpis} />
         <DashboardToolbar
           mode={data.mode}
@@ -273,39 +273,14 @@ function DashboardClientInner({
         checkoutTime={checkoutTime}
       />
 
-      <ResponsiveDialog
+      <PickRoomSheet
         open={pickerOpen}
         onOpenChange={setPickerOpen}
-        title="Pick a room"
-        description="Choose an available room to check in."
-      >
-        <div className="max-h-[60vh] space-y-1 overflow-y-auto p-1">
-          {availableRooms.length === 0 ? (
-            <p className="text-muted-foreground p-4 text-sm">No available rooms right now.</p>
-          ) : (
-            availableRooms.map((room) => (
-              <button
-                key={room.id}
-                type="button"
-                className="hover:bg-muted flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-sm"
-                onClick={() => {
-                  setPickerOpen(false);
-                  setCheckInRoom({
-                    id: room.id,
-                    number: room.number,
-                    capacity: room.capacity,
-                  });
-                }}
-              >
-                <span className="font-mono font-medium tabular-nums">{room.number}</span>
-                <span className="text-muted-foreground">
-                  {roomTypeLabel((room as AdminRoomView | RestrictedRoomView).type)}
-                </span>
-              </button>
-            ))
-          )}
-        </div>
-      </ResponsiveDialog>
+        onPick={(room) => {
+          setPickerOpen(false);
+          setCheckInRoom({ id: room.id, number: room.number, capacity: room.capacity });
+        }}
+      />
 
       {checkInRoom ? (
         <CheckInDialog
@@ -324,10 +299,32 @@ function DashboardClientInner({
   );
 }
 
+function subscribeMounted() {
+  return () => {};
+}
+
+function DashboardSwitch(props: DashboardClientProps) {
+  const mounted = useSyncExternalStore(
+    subscribeMounted,
+    () => true,
+    () => false,
+  );
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+  if (!mounted) return <DashboardSkeleton />;
+  if (isDesktop) return <DashboardClientInner {...props} />;
+  return (
+    <MobileHome
+      data={props.data}
+      checkoutTime={props.checkoutTime}
+      canCheckIn={props.canCheckIn ?? false}
+    />
+  );
+}
+
 export function DashboardClient(props: DashboardClientProps) {
   return (
-    <Suspense fallback={null}>
-      <DashboardClientInner {...props} />
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardSwitch {...props} />
     </Suspense>
   );
 }

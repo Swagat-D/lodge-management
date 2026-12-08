@@ -66,8 +66,8 @@ test.describe("stay lifecycle desktop", () => {
 
     await visibleTestId(page, "room-card-105").click();
     await expect(page.getByTestId("room-sheet")).toBeVisible();
-    await expect(page.getByText("E2E Guest One")).toBeVisible();
-    await expect(page.getByText("E2E Guest Two")).toBeVisible();
+    await expect(page.getByTestId("room-sheet").getByText("E2E Guest One")).toBeVisible();
+    await expect(page.getByTestId("room-sheet").getByText("E2E Guest Two")).toBeVisible();
     await expect(visibleTestId(page, "action-add-guest")).toBeDisabled();
 
     await visibleTestId(page, "action-extend").click();

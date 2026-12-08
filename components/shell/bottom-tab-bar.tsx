@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 type BottomTabBarProps = {
   tabs: NavItem[];
   showFab: boolean;
+  timezone: string;
+  checkoutTime: string;
   className?: string;
 };
 
@@ -19,7 +21,13 @@ function tabTestId(key: NavItem["key"]): string {
   return `bottom-tab-${key}`;
 }
 
-export function BottomTabBar({ tabs, showFab, className }: BottomTabBarProps) {
+export function BottomTabBar({
+  tabs,
+  showFab,
+  timezone,
+  checkoutTime,
+  className,
+}: BottomTabBarProps) {
   const pathname = usePathname();
   const keyboardOpen = useKeyboardOpen();
 
@@ -42,7 +50,7 @@ export function BottomTabBar({ tabs, showFab, className }: BottomTabBarProps) {
           if (tab === null) {
             return (
               <div key="fab-slot" className="relative flex flex-1 items-center justify-center">
-                <FabCheckIn />
+                <FabCheckIn timezone={timezone} checkoutTime={checkoutTime} />
               </div>
             );
           }

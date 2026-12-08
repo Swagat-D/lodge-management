@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { LastUpdatedSlotProvider } from "@/components/layout/last-updated-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -20,6 +20,8 @@ type AppShellProps = {
   groups: { label: string; items: NavItem[] }[];
   tabs: NavItem[];
   showFab: boolean;
+  timezone: string;
+  checkoutTime: string;
 };
 
 export function AppShell({
@@ -31,16 +33,20 @@ export function AppShell({
   groups,
   tabs,
   showFab,
+  timezone,
+  checkoutTime,
 }: AppShellProps) {
   const isMdUp = useMediaQuery("(min-width: 768px)");
   const isLg = useMediaQuery("(min-width: 1024px)");
+  const [sidebarOverride, setSidebarOverride] = useState<boolean | null>(null);
+  const sidebarOpen = sidebarOverride ?? isLg;
 
   return (
     <PagePrimaryProvider>
       <LastUpdatedSlotProvider>
         <SidebarProvider
-          key={isLg ? "lg" : "md"}
-          defaultOpen={isLg}
+          open={sidebarOpen}
+          onOpenChange={setSidebarOverride}
           className="min-h-dvh"
           style={
             {
@@ -64,7 +70,14 @@ export function AppShell({
               {children}
             </div>
           </SidebarInset>
-          {!isMdUp ? <BottomTabBar tabs={tabs} showFab={showFab} /> : null}
+          {!isMdUp ? (
+            <BottomTabBar
+              tabs={tabs}
+              showFab={showFab}
+              timezone={timezone}
+              checkoutTime={checkoutTime}
+            />
+          ) : null}
         </SidebarProvider>
       </LastUpdatedSlotProvider>
     </PagePrimaryProvider>

@@ -19,6 +19,8 @@ async function AppShellFrame({ children }: { children: ReactNode }) {
       groups={nav.groups}
       tabs={nav.tabs}
       showFab={nav.showFab}
+      timezone={settings.timezone}
+      checkoutTime={settings.checkoutTime}
     >
       {children}
     </AppShell>
