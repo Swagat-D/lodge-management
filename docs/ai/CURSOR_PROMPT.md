@@ -52,9 +52,9 @@ STEP 2 — Verify (loop until green)
 - NEVER skip, delete or weaken tests. NEVER add eslint-disable, @ts-ignore or `any`. NEVER loosen configs. NEVER use --no-verify.
 
 STEP 3 — UI QA (UI sprints only)
-- Open the screenshots this sprint produced in e2e/__screenshots__/{mobile,tablet,desktop}/, in light and dark, with your image tool.
+- Open the screenshots this sprint produced in e2e/__screenshots__/{mobile,tablet,desktop}/, with your image tool.
 - Go through docs/ai/05-UI-QA.md item by item. Fix every issue, then run npm run verify again.
-- The 390px screenshots must look like a polished native app, and the 1440px ones like a professional SaaS dashboard.
+- The 390px screenshots must look like a polished native app, and the 1440px ones like the shadcn dashboard-01 block: light, flat, simple and professional, with no gradients, blur or dark mode.
 
 STEP 4 — Finish
 - Confirm every item in the sprint's "Acceptance checklist" is true.
@@ -90,7 +90,7 @@ remove the BLOCKED note, and commit with no Co-authored-by trailer.
 Act as a senior product designer + engineer. Read docs/ai/04-PRODUCT.md, docs/ai/02-DESIGN.md and docs/ai/05-UI-QA.md.
 Run: npm run build && npx playwright test --project=mobile --project=desktop
 Open every screenshot in e2e/__screenshots__/ and list the concrete issues by severity
-(alignment, spacing, hierarchy, mobile app feel, dark mode, empty states, copy).
+(alignment, spacing, hierarchy, mobile app feel, gradients/blur that must be removed, empty states, copy).
 Fix them without adding features, run npm run verify, note "UI review: n fixes" in docs/ai/PROGRESS.md,
 and commit as "fix(ui): design review pass" with no Co-authored-by trailer.
 ```

@@ -1,6 +1,6 @@
 # UI QA Checklist (run after EVERY UI sprint)
 
-You can see images. After `npm run verify`, open the screenshots in `e2e/__screenshots__/{desktop,tablet,mobile}/` that this sprint produced (light **and** dark), and check each item. Fix the problems, re-run verify, and look again. In PROGRESS.md notes, write "UI-QA: passed (n fixes)".
+You can see images. After `npm run verify`, open the screenshots in `e2e/__screenshots__/{desktop,tablet,mobile}/` that this sprint produced, and check each item. The app is **light mode only**. Fix the problems, re-run verify, and look again. In PROGRESS.md notes, write "UI-QA: passed (n fixes)".
 
 ## A. Automated (helpers in `e2e/helpers/ui-qa.ts`, created in Sprint 1.3)
 Call `await runUiQa(page)` in at least one test per page. It asserts:
@@ -11,6 +11,7 @@ Call `await runUiQa(page)` in at least one test per page. It asserts:
 5. **Inputs ≥16px font on mobile** (prevents iOS zoom): computed `font-size` of inputs, selects and textareas ≥ 16px.
 6. **One primary action**: at most one visible element with `data-primary-action` (not counting elements inside open dialogs).
 7. axe: no serious or critical violations (`expectNoA11yViolations`).
+8. **No gradients or blur**: no visible element has a computed `background-image` containing `gradient`, and none has `backdrop-filter` other than `none`.
 
 ## B. Visual review (with your eyes, on the screenshots)
 **Alignment & spacing**
@@ -25,8 +26,8 @@ Call `await runUiQa(page)` in at least one test per page. It asserts:
 - [ ] Numbers use `tabular-nums`; room numbers are mono.
 
 **Colour & state**
-- [ ] Status colours appear only for status. The accent (indigo) is used only for primary actions, links and focus.
-- [ ] Dark mode: no pure-white panels, no invisible borders, charts readable.
+- [ ] Status colours appear only for status. Everything else is neutral (zinc), and primary buttons are near-black.
+- [ ] It looks like the shadcn `dashboard-01` block: plain white cards with thin borders, no gradients, glows or blur, and calm, professional typography.
 - [ ] Hover (desktop) and pressed (mobile) states exist for every clickable thing.
 
 **Mobile app feel (390px)**

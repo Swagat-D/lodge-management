@@ -15,4 +15,4 @@
 4. (mobile, staff) Counts only, no names.
 
 ## Exit criteria
-- Journeys J1–J3 pass. `home-app` and `dashboard` screenshots pass 05-UI-QA in light and dark.
+- Journeys J1–J3 pass. `home-app` and `dashboard` screenshots pass 05-UI-QA (light, flat, dashboard-01 style).

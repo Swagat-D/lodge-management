@@ -7,7 +7,8 @@
 | 1.1 DB & models | Mongoose connection; 8 models; the one-active-stay-per-room index |
 | 1.2 Auth core | Login, DB sessions, roles/permissions, guards, `proxy.ts`, seed data, E2E logins |
 | 1.3 Responsive app shell | Web shell + mobile app shell, page templates (`<Page>`, StickyActionBar, ListCard…), More page, UI-QA helpers |
-| 1.4 User management | `/users` as a table on desktop and a card list + bottom sheets on the phone; role rules in the service |
+| 1.4 Visual reset | Light-only, flat, dashboard-01 look applied to everything built so far (no gradients, no indigo, no dark mode) |
+| 1.5 User management | `/users` as a table on desktop and a card list + bottom sheets on the phone; role rules in the service |
 
 ## Demo script → `e2e/milestones/m1.spec.ts`
 1. (desktop) Signed out, `/dashboard` redirects to login. Sign in as the super admin: the sidebar shows Overview / Setup groups.
@@ -16,5 +17,5 @@
 4. (mobile) Sign in as staff: the tab bar has Home · Reports · More, and there is no FAB.
 
 ## Exit criteria
-- `shell-app` looks like a native app; `shell-web` looks like a professional web workspace (05-UI-QA passed).
+- `shell-app` looks like a native app; `shell-web` looks like the shadcn dashboard-01 block (05-UI-QA passed).
 - The static guard-coverage test is green.

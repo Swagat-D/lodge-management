@@ -14,6 +14,7 @@ It is built by AI agents in Cursor, one sprint at a time. Each sprint is a preci
 |---|---|
 | Scope | Single lodge, occupancy only (no billing), no advance reservations (yet) |
 | Stack | Next.js 16.5 (App Router, Cache Components, `proxy.ts`), React 19, TypeScript, Tailwind v4, shadcn/ui |
+| Look | Light mode only; simple, flat and professional like shadcn `dashboard-01`; zinc neutrals with a near-black primary; colour used only for room status; no gradients, blur or dark mode |
 | Data | MongoDB (Atlas free tier) via Mongoose; tests use mongodb-memory-server |
 | Auth | Small in-house module: bcrypt plus DB-backed httpOnly cookie sessions; roles SUPER_ADMIN / ADMIN / STAFF |
 | Sharing | STAFF logins (no guest data) plus revocable, expiring public board links |
@@ -44,7 +45,7 @@ It is built by AI agents in Cursor, one sprint at a time. Each sprint is a preci
 | Milestone | Sprints | User-visible outcome |
 |---|---|---|
 | **M0 Foundation** | 0.1 Tooling · 0.2 Design system · 0.3 AI docs ✓ | Verified toolchain; locked visual language |
-| **M1 Auth & app shell** | 1.1 DB & models · 1.2 Auth · 1.3 Responsive app shell · 1.4 Users | Sign in; web workspace on desktop and app frame on phone; manage users |
+| **M1 Auth & app shell** | 1.1 DB & models · 1.2 Auth · 1.3 Responsive app shell · 1.4 Visual reset · 1.5 Users | Sign in; web workspace on desktop and app frame on phone; manage users |
 | **M2 Lodge setup** | 2.1 Layout services · 2.2 Layout manager UI · 2.3 Onboarding & lodge profile | Empty → configured lodge in minutes |
 | **M3 Stays** | 3.1 Stay service · 3.2 Room sheet & check-in · 3.3 Stays & room detail | Full guest lifecycle, double-booking-proof |
 | **M4 Dashboard** | 4.1 Data · 4.2 Web board · 4.3 App home & Today | The showcase live board on both form factors |

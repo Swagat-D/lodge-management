@@ -13,7 +13,8 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] 1.1 Database connection & models — `1.1-db-models.md`
 - [x] 1.2 Auth core, login, proxy, seed — `1.2-auth-core.md`
 - [ ] 1.3 Responsive app shell (web + mobile app) — `1.3-responsive-app-shell.md`
-- [ ] 1.4 User management — `1.4-user-management.md`
+- [ ] 1.4 Visual reset (light, flat, dashboard-01 style) — `1.4-visual-reset.md`
+- [ ] 1.5 User management — `1.5-user-management.md`
 - [ ] **Milestone M1 demo**
 
 ## M2 — Lodge setup · `sprints/M2-lodge-setup/`

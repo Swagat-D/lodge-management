@@ -5,7 +5,7 @@
 | Sprint | Outcome |
 |---|---|
 | 7.1 PWA | Manifest, icons, hand-written service worker (static assets only), offline page, install entry + iOS guide |
-| 7.2 Mobile polish & journeys | Full 390px sweep (light/dark), keyboard-aware sticky bars, J1–J6 journey suite on mobile and desktop |
+| 7.2 Mobile polish & journeys | Full 390px sweep, keyboard-aware sticky bars, J1–J6 journey suite on mobile and desktop |
 
 ## Demo script → `e2e/milestones/m7.spec.ts`
 1. The manifest is valid; the service worker becomes ready on `/dashboard`.

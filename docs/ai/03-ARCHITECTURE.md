@@ -56,7 +56,7 @@ components/
   ui/                              shadcn generated (don't hand-edit except theme and size tweaks)
   shell/                           AppShell, AppSidebar, Topbar, AppHeader, BottomTabBar, FabCheckIn, PageHeader,
                                    PageToolbar, StickyActionBar, ListCard, ResponsiveSheet, ResponsiveDialog, nav-config.ts
-  layout/                          UserMenu, ThemeToggle (shell pieces live in components/shell)
+  layout/                          UserMenu (shell pieces live in components/shell; no ThemeToggle: light mode only)
   dashboard/                       KpiCards, DashboardToolbar, FloorSection, RoomCard, StatusBadge, AutoRefresh
   rooms/                           RoomSheet, CheckInDialog, GuestFields, CheckOutDialog, MoveRoomDialog
   layout-manager/, stays/, reports/, users/, settings/, share/, common/ (EmptyState, ErrorState, ConfirmDialog)

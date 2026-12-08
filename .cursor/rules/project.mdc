@@ -11,7 +11,7 @@ Must-know summary (the full rules are in `docs/ai/01-RULES.md`; read it every sp
 
 1. Work on **one sprint at a time**: the first unchecked item in `docs/ai/PROGRESS.md`. The sprint's instructions are in `docs/ai/sprints/M<n>-<name>/<n>.<m>-*.md`. Also read that milestone's `README.md`.
 2. Names, types, data model, seed data and test IDs come from `docs/ai/03-ARCHITECTURE.md`. Don't invent alternatives.
-3. UI follows `docs/ai/04-PRODUCT.md` (journeys, IA, page templates) and `docs/ai/02-DESIGN.md` (shadcn/ui, zinc + indigo, status colours with icon + label).
+3. UI follows `docs/ai/04-PRODUCT.md` (journeys, IA, page templates) and `docs/ai/02-DESIGN.md` (shadcn/ui; **light mode only, flat, no gradients or blur, styled like the shadcn `dashboard-01` block**; zinc neutrals with a near-black primary; status colours with icon + label).
    - **Desktop (≥1024px) is a web workspace**: sidebar, topbar, tables, side sheets.
    - **Phone (<768px) is a native-feeling app**: AppHeader, bottom tab bar with a centre check-in FAB, bottom sheets, card lists, and the primary action in a sticky bottom bar.
    - Use the `components/shell/*` primitives and exactly one `data-primary-action` per screen.

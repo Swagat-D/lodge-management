@@ -2,22 +2,40 @@
 
 Goal: **simple, calm, professional**, in the style of Linear and the Vercel dashboard, crossed with a hotel PMS room board. A front-desk person should understand the screen in 2 seconds.
 
+## 0. Visual direction (read this first)
+**Reference:** the shadcn block `dashboard-01` (`npx shadcn@latest add dashboard-01`): an inset sidebar, a thin header with a title, plain cards with a label, big number and small footnote, a clean data table. Our product should look like that: **simple, professional, calm, light.**
+
+**DO**
+- Light mode only. White/near-white surfaces, zinc neutrals, 1px borders.
+- Flat, solid colours. The primary colour is shadcn's default near-black (zinc-900). Buttons are black/white/outline/ghost, exactly as in dashboard-01.
+- Hierarchy through typography, spacing and borders, not colour.
+- Colour is reserved for **room status** (green / red / amber / grey) and destructive actions.
+- Cards follow dashboard-01 `SectionCards`: `Card` with `CardDescription` (label), `CardTitle` (big tabular number), an optional outline `Badge` in `CardAction`, and a muted `CardFooter` line.
+
+**DON'T**
+- No gradients anywhere: no `bg-gradient-*`, no `bg-linear-*`, no gradient text, and no gradient chart fills (dashboard-01's `SectionCards` uses `bg-linear-to-t from-primary/5`: **remove it**, use plain `bg-card`).
+- No glassmorphism or `backdrop-blur`; sticky bars use solid `bg-background`.
+- No coloured or large shadows, glows, neon, or decorative blobs/illustrations. Max `shadow-xs` on cards, `shadow-md` on popovers, dialogs and the FAB.
+- No dark mode, no theme toggle.
+- No accent colour besides near-black primary. No indigo/purple.
+- No emoji in the UI.
+
 ## 1. Foundations
-- **Font:** Geist Sans for UI, Geist Mono for room numbers and figures (`font-mono tabular-nums`). Already loaded in `app/layout.tsx`. Set `--font-sans` and use it on `body`; remove the Arial fallback.
-- **Base palette:** shadcn `zinc` neutrals. **Accent / primary:** indigo (`--primary` ≈ `oklch(0.51 0.23 277)` light, `oklch(0.62 0.2 277)` dark).
-- **Radius:** `--radius: 0.75rem`. Cards `rounded-xl`, inputs and buttons `rounded-lg`, pills `rounded-full`.
-- **Borders over shadows:** cards use `border bg-card` with at most `shadow-xs`. Popovers and dialogs use `shadow-lg`.
-- **Spacing:** page padding `p-4 md:p-6 lg:p-8`; section gap `gap-6`; card padding `p-4`/`p-5`. Content max width `max-w-[1600px] mx-auto`.
-- **Dark mode:** supported everywhere via `next-themes` (`attribute="class"`, default `system`). Every colour must come from tokens; never hard-code `bg-white` or `text-black`.
+- **Font:** Geist Sans for UI, Geist Mono for room numbers and figures (`font-mono tabular-nums`). Already loaded in `app/layout.tsx`. Set `--font-sans` and use it on `body`.
+- **Palette:** shadcn **zinc** defaults for light mode (`--background` white, `--foreground` zinc-950, `--primary` zinc-900 `oklch(0.21 0.006 285.885)`, `--primary-foreground` zinc-50, `--muted` zinc-100, `--border` zinc-200, `--ring` zinc-400). Sidebar tokens use shadcn's defaults (`--sidebar` ≈ zinc-50, which gives the inset look of dashboard-01).
+- **Radius:** `--radius: 0.625rem` (the shadcn default). Cards `rounded-xl`, inputs and buttons `rounded-md`/`rounded-lg` (component defaults), pills `rounded-full`.
+- **Borders over shadows:** cards use `border bg-card shadow-xs`. Popovers and dialogs use the component defaults.
+- **Spacing:** page padding `px-4 py-4 lg:px-6 md:py-6` (same as dashboard-01); section gap `gap-4 md:gap-6`. Content max width `max-w-[1600px] mx-auto`.
+- **Light mode only:** `ThemeProvider` stays (shadcn's `sonner` needs `next-themes`) but with `forcedTheme="light"`. No `.dark` CSS block, no `dark:` classes, no theme toggle. Every colour still comes from tokens; never hard-code `bg-white` or `text-black`.
 - **Motion:** 150–200 ms `ease-out` for hover and press; dialogs and sheets use shadcn defaults. Wrap custom animation in `motion-safe:`.
 
 ## 2. Status tokens (add to `app/globals.css` in Sprint 0.2)
-| Status | Label | Token | Light | Dark | Icon (lucide) |
-|---|---|---|---|---|---|
-| AVAILABLE | Available | `--status-available` | emerald-500 `oklch(0.70 0.17 162)` | `oklch(0.70 0.15 162)` | `CircleCheck` |
-| OCCUPIED | Occupied | `--status-occupied` | rose-500 `oklch(0.65 0.22 16)` | `oklch(0.68 0.19 16)` | `BedDouble` |
-| DUE_OUT | Due out | `--status-due` | amber-500 `oklch(0.77 0.16 70)` | `oklch(0.80 0.15 75)` | `Clock` |
-| MAINTENANCE | Maintenance | `--status-maintenance` | slate-400 `oklch(0.70 0.02 257)` | `oklch(0.55 0.02 257)` | `Wrench` |
+| Status | Label | Token | Value | Icon (lucide) |
+|---|---|---|---|---|
+| AVAILABLE | Available | `--status-available` | emerald-500 `oklch(0.70 0.17 162)` | `CircleCheck` |
+| OCCUPIED | Occupied | `--status-occupied` | rose-500 `oklch(0.65 0.22 16)` | `BedDouble` |
+| DUE_OUT | Due out | `--status-due` | amber-500 `oklch(0.77 0.16 70)` | `Clock` |
+| MAINTENANCE | Maintenance | `--status-maintenance` | slate-400 `oklch(0.70 0.02 257)` | `Wrench` |
 
 Expose them as Tailwind colours through `@theme inline { --color-status-available: var(--status-available); ... }`, so classes like `bg-status-available/10 text-status-available border-status-available/30` work.
 **Rule:** status is never shown by colour alone. It always appears with the icon **and** the text label (or an `aria-label` / `sr-only` label on compact cards).
@@ -40,7 +58,7 @@ The single source for label, icon and token per status is `STATUS_META` in `comp
 `inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium` + status tint + icon `size-3.5`.
 
 ### KPI cards (dashboard top row)
-6 cards: Total rooms · Available · Occupied · Due out today · Occupancy % · Guests in-house. Layout `grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3`. Each card has a label (`text-sm text-muted-foreground`), a value (`text-3xl font-semibold tabular-nums`) and a small status icon in a tinted circle. Occupancy % has a thin progress bar underneath.
+6 cards: Total rooms · Available · Occupied · Due out today · Occupancy % · Guests in-house. Layout `grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3`. Built exactly like dashboard-01 `SectionCards` (minus the gradient): `CardDescription` label, `CardTitle` value (`text-2xl @[250px]/card:text-3xl font-semibold tabular-nums`), a small status dot or outline `Badge` in `CardAction`, and a muted `CardFooter` line (e.g. "of 29 rooms in service"). Occupancy % has a thin neutral progress bar.
 
 ### Floor section
 Header row: floor name (`text-lg font-semibold`), a `Level N` muted badge and a mini summary on the right ("8 available · 3 occupied"). Grid: `grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-3`.
@@ -75,7 +93,7 @@ Nav items the user has no permission for are **not rendered** (and the pages sti
 
 ## 6. Accessibility checklist (enforced by axe in E2E)
 - Every input has a visible `<Label>`. Errors are linked with `aria-describedby` (shadcn `FormMessage` does this).
-- Colour contrast ≥ 4.5:1 for text. Status text on a tinted background uses the darker shade (e.g. `text-emerald-700 dark:text-emerald-400`) if the token fails contrast. Adjust the tokens, not the rule.
+- Colour contrast ≥ 4.5:1 for text. Status text on a tinted background uses the darker shade (e.g. `text-emerald-700`) if the token fails contrast. Adjust the tokens, not the rule.
 - Keyboard: every action is reachable with Tab; dialogs trap focus; Esc closes them; ⌘K/Ctrl+K opens the command palette.
 - `prefers-reduced-motion` is respected.
 
@@ -91,7 +109,7 @@ Linear (density, typography), Vercel dashboard (cards, borders, empty states), s
 ```
 ┌──────────── 390 ────────────┐
 │░░░░ safe-area-inset-top ░░░░│
-│ Sunrise Lodge          (AV) │ ← AppHeader 56px, sticky, bg-background/80 backdrop-blur, border-b on scroll
+│ Sunrise Lodge          (AV) │ ← AppHeader 56px, sticky, solid bg-background, border-b on scroll
 │ Home                        │ ← large title (text-[30px] font-semibold) on root tabs only; collapses into the header on scroll
 ├─────────────────────────────┤
 │ [30 rooms][25 free][4 occ]→ │ ← horizontal-scroll chips (snap-x, no scrollbar)
@@ -114,13 +132,13 @@ Linear (density, typography), Vercel dashboard (cards, borders, empty states), s
 - `padding-top: env(safe-area-inset-top)`. Height 56px + inset. Becomes opaque with `border-b` after 8px of scroll (IntersectionObserver sentinel).
 
 ### 9.3 BottomTabBar (`components/shell/bottom-tab-bar.tsx`, `data-testid="bottom-tab-bar"`)
-- `fixed inset-x-0 bottom-0 z-40 md:hidden`, `bg-background/90 backdrop-blur-lg border-t`, `padding-bottom: env(safe-area-inset-bottom)`.
-- Tabs: icon (20px) above the label (`text-[11px] font-medium`). Active tab: primary colour with a pill `bg-primary/10` behind the icon (h-7 w-14 rounded-full). Each tab is ≥ 48px tall, full width / N. `data-testid="bottom-tab-<name>"`; `aria-current="page"` when active.
-- **Centre FAB** (ADMIN+ only): a 56px circle, `bg-primary text-primary-foreground shadow-lg`, raised 16px above the bar (`-translate-y-4`), `Plus` icon 24px, `aria-label="Check in guest"`, `data-testid="fab-check-in"`. It opens the "Pick a room" sheet (built in 4.3; until then it links to `/dashboard?status=AVAILABLE`).
+- `fixed inset-x-0 bottom-0 z-40 md:hidden`, `bg-background border-t`, `padding-bottom: env(safe-area-inset-bottom)`.
+- Tabs: icon (20px) above the label (`text-[11px] font-medium`). Active tab: `text-foreground` with a pill `bg-muted` behind the icon; inactive tabs `text-muted-foreground` (h-7 w-14 rounded-full). Each tab is ≥ 48px tall, full width / N. `data-testid="bottom-tab-<name>"`; `aria-current="page"` when active.
+- **Centre FAB** (ADMIN+ only): a 56px circle, `bg-primary text-primary-foreground shadow-md`, raised 16px above the bar (`-translate-y-4`), `Plus` icon 24px, `aria-label="Check in guest"`, `data-testid="fab-check-in"`. It opens the "Pick a room" sheet (built in 4.3; until then it links to `/dashboard?status=AVAILABLE`).
 - Hidden when the on-screen keyboard is open (`visualViewport.height < window.innerHeight * 0.75`), so it never covers inputs.
 
 ### 9.4 StickyActionBar (`components/shell/sticky-action-bar.tsx`)
-For forms and detail pages: `fixed inset-x-0 bottom-0` (above the tab bar if it is present, i.e. `bottom: calc(64px + env(safe-area-inset-bottom))`, otherwise just the safe area), `bg-background/95 backdrop-blur border-t p-3`. The primary button is full width (`h-12 text-base`); a secondary button (if any) sits to its left at 1/3 width. On ≥768px it renders inline (a normal footer, right-aligned).
+For forms and detail pages: `fixed inset-x-0 bottom-0` (above the tab bar if it is present, i.e. `bottom: calc(64px + env(safe-area-inset-bottom))`, otherwise just the safe area), `bg-background border-t p-3`. The primary button is full width (`h-12 text-base`); a secondary button (if any) sits to its left at 1/3 width. On ≥768px it renders inline (a normal footer, right-aligned).
 
 ### 9.5 Bottom sheets
 All overlays in app mode use the shadcn Drawer: `rounded-t-2xl`, a grab handle, `max-h-[92dvh]`, scrollable body, footer = StickyActionBar style, `padding-bottom: env(safe-area-inset-bottom)`. Multi-step forms use a full-height drawer (`h-[96dvh]`) with "Step 1 of 3" and a thin progress bar in the header.
@@ -164,8 +182,8 @@ Sheets: 250 ms `cubic-bezier(0.32,0.72,0,1)` (vaul default). Tab switch: no page
 - **Type:** 12 (`text-xs`), 14 (`text-sm`), 16 (`text-base`), 20 (`text-xl`), 24 (`text-2xl`), 30 (`text-3xl`). Body 14 on desktop, 16 on mobile.
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48px (`1,2,3,4,6,8,12`).
 - **Radius:** 8 (inputs/buttons `rounded-lg`), 12 (cards `rounded-xl`), 16 (sheets `rounded-2xl`), full (pills).
-- **Elevation:** 0 (cards: border only) · 1 `shadow-xs` (sticky bars) · 2 `shadow-lg` (popovers, dialogs, FAB).
+- **Elevation:** 0 (cards: border + `shadow-xs`) · 1 sticky bars: border only · 2 `shadow-md` (popovers, dialogs, FAB). Nothing larger.
 - **Z-index:** content 0 · sticky toolbar 10 · header 30 · tab bar 40 · overlays 50 (shadcn default).
 
 ## 12. PWA visual identity
-App icon: a white `Hotel`-style glyph on an indigo rounded square (maskable safe zone 80%). `theme_color` light `#ffffff` / dark `#09090b`; `background_color` `#ffffff`. Splash = background colour + icon (the browser generates it from the manifest).
+App icon: a white `Hotel`-style glyph on a solid zinc-900 (`#18181b`) rounded square (maskable safe zone 80%). `theme_color` `#ffffff`; `background_color` `#ffffff`. Splash = background colour + icon (the browser generates it from the manifest).
