@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateRoomNumbers } from "@/lib/services/rooms";
+import { generateRoomNumbers } from "@/lib/utils/room-numbers";
 
 describe("generateRoomNumbers", () => {
   it("plain range", () => {

@@ -64,7 +64,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/layout-manager",
         icon: "layout",
         permission: "layout:manage",
-        ready: false,
+        ready: true,
       },
       {
         key: "users",

@@ -19,7 +19,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 
 ## M2 — Lodge setup · `sprints/M2-lodge-setup/`
 - [x] 2.1 Floor & room services/actions — `2.1-layout-services.md`
-- [ ] 2.2 Layout manager UI — `2.2-layout-manager-ui.md`
+- [x] 2.2 Layout manager UI — `2.2-layout-manager-ui.md`
 - [ ] 2.3 Onboarding checklist & lodge profile — `2.3-onboarding-and-lodge-profile.md`
 - [ ] **Milestone M2 demo**
 
@@ -69,3 +69,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 1.5: /users T2 (table ≥768, cards+sheet <768); FAB drops data-primary-action when StickyActionBar has one; E2E seed uses SEED_PASSWORD for superadmin. UI-QA: passed (3 fixes).
 - M1 demo: e2e/milestones/m1.spec.ts covers desktop redirect/sidebar + staff create/forbidden, mobile admin tabs/logout + staff tabs/no FAB (project-scoped skips).
 - 2.1: Floors/rooms CRUD + bulk generator with transactions; archive blocked by active stays; action-guards cover new layout actions.
+- 2.2: /layout-manager T2 (accordion+table ≥md, floor chips+ListCards <md); generateRoomNumbers moved to lib/utils/room-numbers.ts; useAction hook added. UI-QA: passed (2 fixes: conflict chip contrast, accordion remount on new floors).

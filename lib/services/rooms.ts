@@ -9,23 +9,9 @@ import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/services/audit";
 import type { Actor, RoomType } from "@/lib/types";
 import type { BulkRoomsInput, MaintenanceInput, RoomInput } from "@/lib/validation/layout";
+import { generateRoomNumbers } from "@/lib/utils/room-numbers";
 
-export function generateRoomNumbers(input: {
-  prefix?: string;
-  start: number;
-  end: number;
-  padTo?: number;
-}): string[] {
-  const prefix = input.prefix ?? "";
-  const padTo = input.padTo ?? 0;
-  const numbers: string[] = [];
-  for (let n = input.start; n <= input.end; n += 1) {
-    const digits = String(n);
-    const padded = padTo > 0 && digits.length < padTo ? digits.padStart(padTo, "0") : digits;
-    numbers.push(`${prefix}${padded}`);
-  }
-  return numbers;
-}
+export { generateRoomNumbers } from "@/lib/utils/room-numbers";
 
 export function naturalRoomNumberCompare(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
