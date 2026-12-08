@@ -1,11 +1,21 @@
 import { Suspense } from "react";
 import { getSettingsPageData } from "@/lib/queries/settings";
 import { LodgeSettingsForm } from "@/components/settings/lodge-settings-form";
+import { ShareLinksCard } from "@/components/settings/share-links-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function SettingsContent() {
   const data = await getSettingsPageData();
-  return <LodgeSettingsForm settings={data.settings} />;
+  return (
+    <LodgeSettingsForm
+      settings={data.settings}
+      shareCard={
+        data.canManageShare ? (
+          <ShareLinksCard links={data.shareLinks} timezone={data.settings.timezone} />
+        ) : null
+      }
+    />
+  );
 }
 
 export default function SettingsPage() {

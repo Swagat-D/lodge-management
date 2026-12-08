@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleNotch } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { updateSettingsAction } from "@/lib/actions/settings";
 import type { SettingsView } from "@/lib/services/settings";
@@ -26,9 +27,10 @@ import { Textarea } from "@/components/ui/textarea";
 
 type LodgeSettingsFormProps = {
   settings: SettingsView;
+  shareCard?: ReactNode;
 };
 
-export function LodgeSettingsForm({ settings }: LodgeSettingsFormProps) {
+export function LodgeSettingsForm({ settings, shareCard }: LodgeSettingsFormProps) {
   const router = useRouter();
   const form = useForm<SettingsInput>({
     resolver: zodResolver(settingsSchema),
@@ -183,6 +185,7 @@ export function LodgeSettingsForm({ settings }: LodgeSettingsFormProps) {
           </Card>
         </form>
       </Form>
+      {shareCard ? <div className="mt-6">{shareCard}</div> : null}
     </Page>
   );
 }

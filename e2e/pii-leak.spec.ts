@@ -64,3 +64,26 @@ test.describe("pii leak staff", () => {
     }
   });
 });
+
+test.describe("pii leak public share", () => {
+  test.use({ storageState: AUTH.admin });
+
+  test("public share board has no PII", async ({ page, browser }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/settings");
+    await page.getByTestId("create-share-link").filter({ visible: true }).click();
+    await page.getByTestId("share-link-label").fill("PII check");
+    await page.getByTestId("create-share-link-submit").click();
+    const url = await page.getByTestId("share-link-url").inputValue();
+
+    const guest = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const guestPage = await guest.newPage();
+    const getBodies = collectBodies(guestPage);
+    await guestPage.goto(url);
+    await expect(guestPage.getByTestId("share-board")).toBeVisible();
+    const html = await guestPage.content();
+    const bodies = await getBodies();
+    await expectNoPii(`${html}\n${bodies}`);
+    await guest.close();
+  });
+});

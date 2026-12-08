@@ -8,10 +8,13 @@ function isPublicPath(pathname: string): boolean {
   return false;
 }
 
-function withSecurityHeaders(response: NextResponse): NextResponse {
+function withSecurityHeaders(response: NextResponse, pathname: string): NextResponse {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Referrer-Policy",
+    pathname.startsWith("/share/") ? "no-referrer" : "strict-origin-when-cross-origin",
+  );
   return response;
 }
 
@@ -25,11 +28,11 @@ export function proxy(request: NextRequest) {
       loginUrl.pathname = "/login";
       loginUrl.search = "";
       loginUrl.searchParams.set("next", `${pathname}${search}`);
-      return withSecurityHeaders(NextResponse.redirect(loginUrl));
+      return withSecurityHeaders(NextResponse.redirect(loginUrl), pathname);
     }
   }
 
-  return withSecurityHeaders(NextResponse.next());
+  return withSecurityHeaders(NextResponse.next(), pathname);
 }
 
 export const config = {
