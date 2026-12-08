@@ -38,7 +38,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 ## M5 — Sharing · `sprints/M5-sharing/`
 - [x] 5.1 Staff restricted view & PII leak tests — `5.1-staff-view-and-pii.md`
 - [x] 5.2 Public share links — `5.2-share-links.md`
-- [ ] **Milestone M5 demo**
+- [x] **Milestone M5 demo**
 
 ## M6 — Reports · `sprints/M6-reports/`
 - [ ] 6.1 Report engine — `6.1-report-engine.md`
@@ -82,3 +82,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - M4 demo: e2e/milestones/m4.spec.ts covers desktop KPIs/Occupied/vikram+Today 103 checkout ≤3, mobile chips/Today/≥6 tiles+FAB→105 ≤3 taps, staff counts-only.
 - 5.1: Read-path audit — getDashboardForViewer: guest:read→full else restricted; room sheet: dashboard DTO mode; getRoomPage: toRestrictedRoomView; searchEverythingAction: guests only if guest:read (STAFF select omits guests); listMoveTargetsAction: stay:write→FORBIDDEN; /stays guest:read; /users user:manage; /layout-manager layout:manage. Hardened stays e2e for transient duplicate DOM. UI-QA: passed (1 fix: restricted-pill contrast).
 - 5.2: Share links hash-only tokens; /share/[token] restricted board + TV; settings card create/QR/revoke; proxy Referrer-Policy no-referrer on /share/*. UI-QA: passed (0 fixes).
+- M5 demo: e2e/milestones/m5.spec.ts covers desktop Front desk TV create/copy/public board/?tv=1/revoke→expired, mobile staff View only + expectNoPii payloads.
