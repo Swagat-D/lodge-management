@@ -10,6 +10,7 @@ type PageProps = {
   largeTitle?: boolean;
   lodgeName?: string;
   back?: { href: string; label?: string };
+  belowTitle?: ReactNode;
   primaryAction?: ReactNode;
   mobileActions?: ReactNode;
   mobilePrimaryAction?: ReactNode;
@@ -24,6 +25,7 @@ export function Page({
   largeTitle = false,
   lodgeName,
   back,
+  belowTitle,
   primaryAction,
   mobileActions,
   mobilePrimaryAction,
@@ -39,10 +41,16 @@ export function Page({
         lodgeName={lodgeName}
         back={back}
         actions={mobileActions}
+        belowTitle={belowTitle}
       />
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
         <div className="hidden md:block">
-          <PageHeader title={title} description={description} actions={primaryAction} />
+          <PageHeader
+            title={title}
+            description={description}
+            belowTitle={belowTitle}
+            actions={primaryAction}
+          />
         </div>
         {toolbar}
         <div>{children}</div>

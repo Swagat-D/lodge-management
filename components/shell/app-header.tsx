@@ -13,9 +13,17 @@ type AppHeaderProps = {
   lodgeName?: string;
   back?: { href: string; label?: string };
   actions?: ReactNode;
+  belowTitle?: ReactNode;
 };
 
-export function AppHeader({ title, largeTitle = false, lodgeName, back, actions }: AppHeaderProps) {
+export function AppHeader({
+  title,
+  largeTitle = false,
+  lodgeName,
+  back,
+  actions,
+  belowTitle,
+}: AppHeaderProps) {
   const scrolled = useScrolled(8);
 
   return (
@@ -56,6 +64,7 @@ export function AppHeader({ title, largeTitle = false, lodgeName, back, actions 
             <p className="text-muted-foreground text-xs font-medium">{lodgeName}</p>
           ) : null}
           <h1 className="text-[30px] leading-tight font-semibold tracking-tight">{title}</h1>
+          {belowTitle ? <div className="mt-2">{belowTitle}</div> : null}
         </div>
       ) : null}
     </header>

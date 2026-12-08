@@ -8,6 +8,7 @@ import { ROOM_STATUSES, type RoomStatus } from "@/lib/types";
 import { FloorSegmented } from "@/components/dashboard/floor-segmented";
 import { KpiChips } from "@/components/dashboard/kpi-chips";
 import { MobileRoomTile } from "@/components/dashboard/mobile-room-tile";
+import { RestrictedPill } from "@/components/dashboard/restricted-pill";
 import { TodayPanel } from "@/components/dashboard/today-panel";
 import { EmptyState } from "@/components/common/empty-state";
 import { RoomSheet, type RoomSheetRoom } from "@/components/rooms/room-sheet";
@@ -97,6 +98,7 @@ export function MobileHome({ data, checkoutTime, canCheckIn }: MobileHomeProps) 
       title="Home"
       largeTitle
       lodgeName={data.lodgeName}
+      belowTitle={data.mode === "restricted" ? <RestrictedPill /> : undefined}
       mobileActions={
         <div className="flex items-center">
           <Button
@@ -177,6 +179,7 @@ export function MobileHome({ data, checkoutTime, canCheckIn }: MobileHomeProps) 
                   {floor.rooms.map((room) => (
                     <MobileRoomTile
                       key={room.id}
+                      id={room.id}
                       number={room.number}
                       status={room.status}
                       guestCount={room.guestCount}

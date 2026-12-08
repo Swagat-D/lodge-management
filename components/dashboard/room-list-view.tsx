@@ -55,6 +55,7 @@ export function RoomListView({ floors, mode, timezone, onSelectRoom }: RoomListV
                   <TableRow
                     key={room.id}
                     data-testid={`room-card-${room.number}`}
+                    data-room-id={room.id}
                     data-status={room.status}
                     className="hover:bg-muted/50 h-12 cursor-pointer"
                     onClick={() => onSelectRoom(room.id)}

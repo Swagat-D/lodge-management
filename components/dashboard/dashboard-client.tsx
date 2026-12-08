@@ -16,6 +16,7 @@ import { FloorSection } from "@/components/dashboard/floor-section";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
 import { MobileHome } from "@/components/dashboard/mobile-home";
 import { PickRoomSheet } from "@/components/dashboard/pick-room-sheet";
+import { RestrictedPill } from "@/components/dashboard/restricted-pill";
 import { RoomListView } from "@/components/dashboard/room-list-view";
 import { StatusLegend } from "@/components/dashboard/status-legend";
 import { TodayPanel } from "@/components/dashboard/today-panel";
@@ -194,6 +195,7 @@ function DashboardClientInner({
       description={description}
       largeTitle
       lodgeName={data.lodgeName}
+      belowTitle={data.mode === "restricted" ? <RestrictedPill /> : undefined}
       primaryAction={checkInButton}
     >
       <AutoRefresh generatedAt={data.generatedAt} paused={overlayOpen} />

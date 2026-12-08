@@ -19,9 +19,12 @@ test.describe("stays admin", () => {
   test("active tab lists 4 seeded stays", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.goto("/stays");
-    await expect(page.getByTestId("stays-page")).toBeVisible();
-    await expect(page.getByTestId("stays-tab-active")).toBeVisible();
-    await expect(page.locator('[data-testid^="stay-row-"]')).toHaveCount(4);
+    await expect(page.getByTestId("stays-page")).toHaveCount(1);
+    await expect(visibleTestId(page, "stays-page")).toBeVisible();
+    await expect(visibleTestId(page, "stays-tab-active")).toBeVisible();
+    await expect(page.locator('[data-testid^="stay-row-"]').filter({ visible: true })).toHaveCount(
+      4,
+    );
   });
 
   test("search 'nair' finds room 103", async ({ page }, info) => {
@@ -35,12 +38,17 @@ test.describe("stays admin", () => {
   test("past tab paginates 40 stays in pages of 25", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.goto("/stays?tab=past");
-    await expect(page.getByTestId("stays-tab-past")).toBeVisible();
-    await expect(page.locator('[data-testid^="stay-row-"]')).toHaveCount(25);
+    await expect(page.getByTestId("stays-tab-past")).toHaveCount(1);
+    await expect(visibleTestId(page, "stays-tab-past")).toBeVisible();
+    await expect(page.locator('[data-testid^="stay-row-"]').filter({ visible: true })).toHaveCount(
+      25,
+    );
     await expect(page.getByText("Showing 1–25 of 40")).toBeVisible();
-    await page.getByTestId("stays-next").click();
+    await visibleTestId(page, "stays-next").click();
     await expect(page.getByText("Showing 26–40 of 40")).toBeVisible();
-    await expect(page.locator('[data-testid^="stay-row-"]')).toHaveCount(15);
+    await expect(page.locator('[data-testid^="stay-row-"]').filter({ visible: true })).toHaveCount(
+      15,
+    );
   });
 
   test("URL keeps filters after reload", async ({ page }, info) => {
@@ -66,7 +74,8 @@ test.describe("stays admin", () => {
     test.skip(info.project.name === "tablet", "covered on desktop and mobile");
     test.setTimeout(60_000);
     await page.goto("/stays");
-    await expect(page.getByTestId("stays-page")).toBeVisible();
+    await expect(page.getByTestId("stays-page")).toHaveCount(1);
+    await expect(visibleTestId(page, "stays-page")).toBeVisible();
     await runUiQa(page);
     await expectNoA11yViolations(page);
     await snap(page, "stays");

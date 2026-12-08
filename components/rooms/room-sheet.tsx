@@ -19,7 +19,7 @@ import { GuestDialog } from "@/components/rooms/guest-dialog";
 import { GuestList } from "@/components/rooms/guest-list";
 import { MoveRoomDialog } from "@/components/rooms/move-room-dialog";
 import { StaySummary } from "@/components/rooms/stay-summary";
-import { formatDate } from "@/lib/utils/dates";
+import { formatShortDate } from "@/lib/utils/dates";
 import { ResponsiveSheet } from "@/components/shell/responsive-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -266,18 +266,13 @@ export function RoomSheet({
 
           {mode === "restricted" ? (
             <div className="space-y-2 text-sm">
-              <p>
-                <span className="text-muted-foreground">Guests in room: </span>
-                {activeRoom.guestCount}
-              </p>
+              <p>{activeRoom.guestCount === 1 ? "1 guest" : `${activeRoom.guestCount} guests`}</p>
               {activeRoom.expectedCheckOutAt ? (
-                <p>
-                  <span className="text-muted-foreground">Expected check-out: </span>
-                  {formatDate(activeRoom.expectedCheckOutAt, timezone)}
-                </p>
+                <p>Until {formatShortDate(activeRoom.expectedCheckOutAt, timezone)}</p>
               ) : (
                 <p className="text-muted-foreground">No active stay</p>
               )}
+              <p className="text-muted-foreground">{activeRoom.floorName}</p>
             </div>
           ) : null}
 

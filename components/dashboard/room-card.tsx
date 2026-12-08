@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatShortDate } from "@/lib/utils/dates";
 
 export type RoomCardProps = {
+  id: string;
   number: string;
   type: RoomType;
   capacity: number;
@@ -15,9 +16,14 @@ export type RoomCardProps = {
   guestCount: number;
   expectedCheckOutAt: string | null;
   primaryGuestName?: string | null;
+  restricted?: boolean;
   timezone: string;
   onSelect?: () => void;
 };
+
+function guestLabel(count: number): string {
+  return count === 1 ? "1 guest" : `${count} guests`;
+}
 
 function formatGuestShortName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
@@ -32,6 +38,7 @@ function capitalizeType(type: RoomType): string {
 }
 
 export function RoomCard({
+  id,
   number,
   type,
   capacity,
@@ -39,11 +46,19 @@ export function RoomCard({
   guestCount,
   expectedCheckOutAt,
   primaryGuestName,
+  restricted = false,
   timezone,
   onSelect,
 }: RoomCardProps) {
   const meta = STATUS_META[status];
   const outDate = expectedCheckOutAt ? formatShortDate(expectedCheckOutAt, timezone) : null;
+
+  let line2: string;
+  if (restricted && guestCount > 0) {
+    line2 = `${capitalizeType(type)} · ${guestLabel(guestCount)}`;
+  } else {
+    line2 = `${capitalizeType(type)} · ${guestCount}/${capacity}`;
+  }
 
   let line3: string | null = null;
   if (primaryGuestName) {
@@ -58,6 +73,7 @@ export function RoomCard({
     <button
       type="button"
       data-testid={`room-card-${number}`}
+      data-room-id={id}
       data-status={status}
       aria-label={`Room ${number}, ${meta.label}, ${guestCount} of ${capacity} guests`}
       onClick={onSelect}
@@ -76,9 +92,7 @@ export function RoomCard({
         <StatusBadge status={status} size="sm" />
       </div>
       <div className="text-muted-foreground mt-2 flex items-center gap-1.5 text-sm">
-        <span>
-          {capitalizeType(type)} · {guestCount}/{capacity}
-        </span>
+        <span>{line2}</span>
         <User className="size-3.5" weight="regular" aria-hidden />
       </div>
       {line3 ? <p className="text-foreground/80 mt-1 truncate text-sm">{line3}</p> : null}

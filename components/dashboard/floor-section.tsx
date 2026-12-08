@@ -44,6 +44,7 @@ export function FloorSection({ floor, mode, timezone, onSelectRoom }: FloorSecti
           return (
             <RoomCard
               key={room.id}
+              id={room.id}
               number={room.number}
               type={room.type}
               capacity={room.capacity}
@@ -51,6 +52,7 @@ export function FloorSection({ floor, mode, timezone, onSelectRoom }: FloorSecti
               guestCount={room.guestCount}
               expectedCheckOutAt={room.expectedCheckOutAt}
               primaryGuestName={primaryGuestName}
+              restricted={mode === "restricted"}
               timezone={timezone}
               onSelect={() => onSelectRoom(room.id)}
             />

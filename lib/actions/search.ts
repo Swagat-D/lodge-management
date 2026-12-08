@@ -58,10 +58,11 @@ export async function searchEverythingAction(input: unknown) {
     const settings = await getSettings();
     const now = new Date();
     const lower = query.toLowerCase();
+    const canReadGuests = can(user.role, "guest:read");
 
     const rooms = await Room.find({ isArchived: false }).lean().exec();
     const activeStays = await Stay.find({ status: "ACTIVE" })
-      .select("roomId expectedCheckOutAt guests")
+      .select(canReadGuests ? "roomId expectedCheckOutAt guests" : "roomId expectedCheckOutAt")
       .lean()
       .exec();
     const stayByRoom = new Map(activeStays.map((stay) => [toId(stay.roomId), stay] as const));
@@ -88,7 +89,7 @@ export async function searchEverythingAction(input: unknown) {
       });
 
     let guests: SearchGuestHit[] = [];
-    if (can(user.role, "guest:read")) {
+    if (canReadGuests) {
       const hits: SearchGuestHit[] = [];
       for (const stay of activeStays) {
         const room = rooms.find((r) => toId(r._id) === toId(stay.roomId));

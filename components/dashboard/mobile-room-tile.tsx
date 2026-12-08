@@ -12,6 +12,7 @@ const SHORT_LABEL: Record<RoomStatus, string> = {
 };
 
 type MobileRoomTileProps = {
+  id: string;
   number: string;
   status: RoomStatus;
   guestCount: number;
@@ -20,6 +21,7 @@ type MobileRoomTileProps = {
 };
 
 export function MobileRoomTile({
+  id,
   number,
   status,
   guestCount,
@@ -31,6 +33,7 @@ export function MobileRoomTile({
     <button
       type="button"
       data-testid={`room-card-${number}`}
+      data-room-id={id}
       data-status={status}
       aria-label={`Room ${number}, ${meta.label}, ${guestCount} of ${capacity} guests`}
       onClick={onSelect}

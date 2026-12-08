@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { ROOM_STATUSES, type RoomStatus } from "@/lib/types";
 
 const DEMO_ROOMS: Array<{
+  id: string;
   number: string;
   type: "SINGLE" | "DOUBLE" | "TRIPLE";
   capacity: number;
@@ -25,6 +26,7 @@ const DEMO_ROOMS: Array<{
   primaryGuestName: string | null;
 }> = [
   {
+    id: "demo-101",
     number: "101",
     type: "SINGLE",
     capacity: 1,
@@ -34,6 +36,7 @@ const DEMO_ROOMS: Array<{
     primaryGuestName: null,
   },
   {
+    id: "demo-103",
     number: "103",
     type: "DOUBLE",
     capacity: 2,
@@ -43,6 +46,7 @@ const DEMO_ROOMS: Array<{
     primaryGuestName: "Aarav Sharma",
   },
   {
+    id: "demo-201",
     number: "201",
     type: "DOUBLE",
     capacity: 2,
@@ -52,6 +56,7 @@ const DEMO_ROOMS: Array<{
     primaryGuestName: "Priya Nair",
   },
   {
+    id: "demo-304",
     number: "304",
     type: "TRIPLE",
     capacity: 3,
@@ -143,12 +148,14 @@ export function DesignShowcase() {
           {DEMO_ROOMS.map((room) => (
             <RoomCard
               key={`restricted-${room.number}`}
+              id={room.id}
               number={room.number}
               type={room.type}
               capacity={room.capacity}
               status={room.status}
               guestCount={room.guestCount}
               expectedCheckOutAt={room.expectedCheckOutAt}
+              restricted
               timezone="Asia/Kolkata"
             />
           ))}

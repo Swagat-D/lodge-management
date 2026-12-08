@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RoomCard } from "@/components/dashboard/room-card";
 
 const baseProps = {
+  id: "room-101",
   number: "101",
   type: "DOUBLE" as const,
   capacity: 2,
@@ -22,8 +23,9 @@ describe("RoomCard", () => {
   });
 
   it("restricted card shows 'Until <date>' and no guest name", () => {
-    render(<RoomCard {...baseProps} />);
+    render(<RoomCard {...baseProps} restricted />);
     expect(screen.getByText("Until 12 Dec")).toBeInTheDocument();
+    expect(screen.getByText(/2 guests/)).toBeInTheDocument();
     expect(screen.queryByText(/Aarav/)).not.toBeInTheDocument();
   });
 
