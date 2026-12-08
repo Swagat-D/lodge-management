@@ -1,30 +1,36 @@
 import { Suspense } from "react";
+import { can } from "@/lib/auth/permissions";
 import { getDashboardForViewer } from "@/lib/queries/dashboard";
 import { getDashboardHomeData } from "@/lib/queries/onboarding";
+import { DashboardClient } from "@/components/dashboard/dashboard-client";
+import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DashboardHome } from "@/components/onboarding/dashboard-home";
-import { Skeleton } from "@/components/ui/skeleton";
 
 async function DashboardContent() {
-  const data = await getDashboardHomeData();
-  const board = data.roomCount > 0 ? await getDashboardForViewer() : null;
-  return <DashboardHome data={data} board={board} />;
+  const home = await getDashboardHomeData();
+
+  if (home.roomCount === 0) {
+    return <DashboardHome data={home} board={null} />;
+  }
+
+  const data = await getDashboardForViewer();
+  const canManageSetup = home.user.role === "SUPER_ADMIN" || home.user.role === "ADMIN";
+  const canCheckIn = can(home.user.role, "stay:write");
+
+  return (
+    <DashboardClient
+      data={data}
+      checkoutTime={home.settings.checkoutTime}
+      setup={home.setup}
+      canManageSetup={canManageSetup}
+      canCheckIn={canCheckIn}
+    />
+  );
 }
 
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-6">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="mt-4 h-4 w-64" />
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-xl" />
-            ))}
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<DashboardSkeleton />}>
       <DashboardContent />
     </Suspense>
   );

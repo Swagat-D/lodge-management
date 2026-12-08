@@ -1,6 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { CommandPaletteHost } from "@/components/layout/command-palette-host";
+import { LastUpdatedSlot } from "@/components/layout/last-updated-slot";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { titleForPath } from "@/components/shell/nav-config";
@@ -37,7 +39,9 @@ export function Topbar({ name, email, role, className }: TopbarProps) {
           className="mx-2 data-vertical:h-4 data-vertical:self-auto"
         />
         <h1 className="min-w-0 truncate text-base font-medium">{title}</h1>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
+          <CommandPaletteHost />
+          <LastUpdatedSlot />
           <ThemeToggle />
           <UserMenu name={name} email={email} role={role} />
         </div>

@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { LastUpdatedSlotProvider } from "@/components/layout/last-updated-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
@@ -36,28 +37,36 @@ export function AppShell({
 
   return (
     <PagePrimaryProvider>
-      <SidebarProvider
-        key={isLg ? "lg" : "md"}
-        defaultOpen={isLg}
-        className="min-h-dvh"
-        style={
-          {
-            "--sidebar-width": "calc(var(--spacing) * 72)",
-            "--header-height": "calc(var(--spacing) * 12)",
-          } as CSSProperties
-        }
-      >
-        {isMdUp ? (
-          <AppSidebar lodgeName={lodgeName} groups={groups} name={name} email={email} role={role} />
-        ) : null}
-        <SidebarInset>
-          {isMdUp ? <Topbar name={name} email={email} role={role} /> : null}
-          <div id="page-root" className="pb-tabbar flex flex-1 flex-col md:pb-0">
-            {children}
-          </div>
-        </SidebarInset>
-        {!isMdUp ? <BottomTabBar tabs={tabs} showFab={showFab} /> : null}
-      </SidebarProvider>
+      <LastUpdatedSlotProvider>
+        <SidebarProvider
+          key={isLg ? "lg" : "md"}
+          defaultOpen={isLg}
+          className="min-h-dvh"
+          style={
+            {
+              "--sidebar-width": "calc(var(--spacing) * 72)",
+              "--header-height": "calc(var(--spacing) * 12)",
+            } as CSSProperties
+          }
+        >
+          {isMdUp ? (
+            <AppSidebar
+              lodgeName={lodgeName}
+              groups={groups}
+              name={name}
+              email={email}
+              role={role}
+            />
+          ) : null}
+          <SidebarInset>
+            {isMdUp ? <Topbar name={name} email={email} role={role} /> : null}
+            <div id="page-root" className="pb-tabbar flex flex-1 flex-col md:pb-0">
+              {children}
+            </div>
+          </SidebarInset>
+          {!isMdUp ? <BottomTabBar tabs={tabs} showFab={showFab} /> : null}
+        </SidebarProvider>
+      </LastUpdatedSlotProvider>
     </PagePrimaryProvider>
   );
 }

@@ -1,17 +1,15 @@
 "use client";
 
-import type { DashboardData } from "@/lib/dto/dashboard";
 import type { DashboardHomeData } from "@/lib/queries/onboarding";
 import { SetupChecklist } from "@/components/onboarding/setup-checklist";
-import { RoomGridInteractive } from "@/components/rooms/room-grid-interactive";
 import { Page } from "@/components/shell/page";
 
 type DashboardHomeProps = {
   data: DashboardHomeData;
-  board: DashboardData | null;
+  board: null;
 };
 
-export function DashboardHome({ data, board }: DashboardHomeProps) {
+export function DashboardHome({ data }: DashboardHomeProps) {
   const { user, settings, setup, roomCount } = data;
   const isStaff = user.role === "STAFF";
   const canManageSetup = user.role === "SUPER_ADMIN" || user.role === "ADMIN";
@@ -36,10 +34,7 @@ export function DashboardHome({ data, board }: DashboardHomeProps) {
 
   return (
     <Page title="Dashboard" largeTitle lodgeName={settings.lodgeName}>
-      {canManageSetup ? (
-        <SetupChecklist setup={setup} roomCount={roomCount} className="mb-4 md:mb-6" />
-      ) : null}
-      {board ? <RoomGridInteractive data={board} checkoutTime={settings.checkoutTime} /> : null}
+      {canManageSetup ? <SetupChecklist setup={setup} roomCount={roomCount} /> : null}
     </Page>
   );
 }
