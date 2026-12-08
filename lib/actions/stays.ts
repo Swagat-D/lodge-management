@@ -9,6 +9,7 @@ import {
   checkIn,
   checkOut,
   getStayById,
+  listMoveTargets,
   moveStay,
   removeGuest,
   updateGuest,
@@ -24,6 +25,8 @@ import {
   updateGuestSchema,
   updateStaySchema,
 } from "@/lib/validation/stays";
+import { z } from "zod";
+import { objectIdSchema } from "@/lib/validation/layout";
 
 function revalidateStayPaths(roomIds: string[]) {
   revalidatePath("/dashboard");
@@ -111,5 +114,17 @@ export async function cancelStayAction(input: unknown) {
     const stay = await cancelStay(parsed, actor);
     revalidateStayPaths([stay.roomId]);
     return stay;
+  });
+}
+
+const listMoveTargetsSchema = z.object({
+  stayId: objectIdSchema,
+});
+
+export async function listMoveTargetsAction(input: unknown) {
+  return runAction(async () => {
+    await requirePermission("stay:write");
+    const parsed = listMoveTargetsSchema.parse(input);
+    return listMoveTargets(parsed.stayId);
   });
 }

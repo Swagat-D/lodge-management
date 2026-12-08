@@ -25,7 +25,8 @@ test.describe("auth", () => {
     await page.getByLabel("Password").fill(SEED_PASSWORD);
     await page.getByTestId("login-submit").click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByText("Signed in as Asha Admin")).toBeVisible();
+    // M3.2 replaced the M1.2 temporary "Signed in as…" dashboard with the room grid
+    await expect(page.getByTestId("room-card-101")).toBeVisible();
 
     if (test.info().project.name === "mobile") {
       await page.getByTestId("bottom-tab-more").tap();

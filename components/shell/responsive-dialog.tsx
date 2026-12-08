@@ -44,7 +44,11 @@ export function ResponsiveDialog({
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            {description ? <DialogDescription>{description}</DialogDescription> : null}
+            {description ? (
+              <DialogDescription className="text-zinc-600 dark:text-zinc-400">
+                {description}
+              </DialogDescription>
+            ) : null}
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
           {footer ? <DialogFooter>{footer}</DialogFooter> : null}

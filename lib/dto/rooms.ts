@@ -20,6 +20,35 @@ export type AdminRoomView = RestrictedRoomView & {
   stay: ActiveStayView | null;
 };
 
+export type MoveTargetRoom = {
+  id: string;
+  number: string;
+  type: RoomType;
+  capacity: number;
+  floorId: string;
+  floorName: string;
+  floorLevel: number;
+};
+
+export type DashboardTempRoom = (AdminRoomView | RestrictedRoomView) & {
+  floorName: string;
+};
+
+export type DashboardTempFloor = {
+  id: string;
+  name: string;
+  level: number;
+  rooms: DashboardTempRoom[];
+};
+
+export type DashboardTempData = {
+  mode: "full" | "restricted";
+  timezone: string;
+  checkoutTime: string;
+  lodgeName: string;
+  floors: DashboardTempFloor[];
+};
+
 type RoomSource = {
   _id: unknown;
   number: string;

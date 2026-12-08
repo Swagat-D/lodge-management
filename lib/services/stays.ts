@@ -1,11 +1,13 @@
 import mongoose, { Types, type HydratedDocument } from "mongoose";
 import { connectDB } from "@/lib/db/connect";
+import { Floor } from "@/lib/db/models/floor";
 import { Room } from "@/lib/db/models/room";
 import { Stay, type GuestSubdoc, type StayDoc } from "@/lib/db/models/stay";
 import { toId, toIso } from "@/lib/db/serialize";
 import { toActiveStayView, type ActiveStayView } from "@/lib/dto/stays";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/services/audit";
+import type { MoveTargetRoom } from "@/lib/dto/rooms";
 import type { Actor } from "@/lib/types";
 import type {
   AddGuestInput,
@@ -372,6 +374,62 @@ export async function cancelStay(input: CancelStayInput, actor: Actor): Promise<
   });
 
   return toStayResult(stay);
+}
+
+export type { MoveTargetRoom };
+
+export async function listMoveTargets(stayId: string): Promise<MoveTargetRoom[]> {
+  await connectDB();
+  const stay = await Stay.findById(stayId).lean().exec();
+  if (!stay || stay.status !== "ACTIVE") {
+    throw new AppError("NOT_FOUND", "Stay not found.");
+  }
+
+  const guestCount = stay.guests.length;
+  const occupiedRoomIds = new Set(
+    (
+      await Stay.find({ status: "ACTIVE", _id: { $ne: stay._id } })
+        .select("roomId")
+        .lean()
+        .exec()
+    ).map((row) => toId(row.roomId)),
+  );
+
+  const rooms = await Room.find({
+    isArchived: false,
+    isUnderMaintenance: false,
+    capacity: { $gte: guestCount },
+    _id: { $ne: stay.roomId },
+  })
+    .lean()
+    .exec();
+
+  const available = rooms.filter((room) => !occupiedRoomIds.has(toId(room._id)));
+  const floorIds = [...new Set(available.map((room) => toId(room.floorId)))];
+  const floors = await Floor.find({ _id: { $in: floorIds } })
+    .lean()
+    .exec();
+  const floorById = new Map(
+    floors.map((floor) => [toId(floor._id), { name: floor.name, level: floor.level }]),
+  );
+
+  return available
+    .map((room) => {
+      const floor = floorById.get(toId(room.floorId));
+      return {
+        id: toId(room._id),
+        number: room.number,
+        type: room.type,
+        capacity: room.capacity,
+        floorId: toId(room.floorId),
+        floorName: floor?.name ?? "",
+        floorLevel: floor?.level ?? 0,
+      };
+    })
+    .sort((a, b) => {
+      if (a.floorLevel !== b.floorLevel) return a.floorLevel - b.floorLevel;
+      return a.number.localeCompare(b.number, undefined, { numeric: true, sensitivity: "base" });
+    });
 }
 
 export async function getActiveStayByRoom(roomId: string): Promise<StayResult | null> {

@@ -1,14 +1,17 @@
 "use client";
 
+import type { DashboardTempData } from "@/lib/dto/rooms";
 import type { DashboardHomeData } from "@/lib/queries/onboarding";
 import { SetupChecklist } from "@/components/onboarding/setup-checklist";
+import { RoomGridInteractive } from "@/components/rooms/room-grid-interactive";
 import { Page } from "@/components/shell/page";
 
 type DashboardHomeProps = {
   data: DashboardHomeData;
+  board: DashboardTempData | null;
 };
 
-export function DashboardHome({ data }: DashboardHomeProps) {
+export function DashboardHome({ data, board }: DashboardHomeProps) {
   const { user, settings, setup, roomCount } = data;
   const isStaff = user.role === "STAFF";
   const canManageSetup = user.role === "SUPER_ADMIN" || user.role === "ADMIN";
@@ -36,12 +39,7 @@ export function DashboardHome({ data }: DashboardHomeProps) {
       {canManageSetup ? (
         <SetupChecklist setup={setup} roomCount={roomCount} className="mb-4 md:mb-6" />
       ) : null}
-      <p className="text-muted-foreground text-sm md:text-base">
-        Signed in as {user.name} ({user.role})
-      </p>
-      <p className="text-muted-foreground mt-2 text-sm">
-        Welcome to {settings.lodgeName}. The full board arrives in a later sprint.
-      </p>
+      {board ? <RoomGridInteractive data={board} /> : null}
     </Page>
   );
 }
