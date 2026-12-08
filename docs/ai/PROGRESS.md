@@ -21,7 +21,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] 2.1 Floor & room services/actions — `2.1-layout-services.md`
 - [x] 2.2 Layout manager UI — `2.2-layout-manager-ui.md`
 - [x] 2.3 Onboarding checklist & lodge profile — `2.3-onboarding-and-lodge-profile.md`
-- [ ] **Milestone M2 demo**
+- [x] **Milestone M2 demo**
 
 ## M3 — Stays · `sprints/M3-stays/`
 - [ ] 3.1 Stay service — `3.1-stay-service.md`
@@ -71,3 +71,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 2.1: Floors/rooms CRUD + bulk generator with transactions; archive blocked by active stays; action-guards cover new layout actions.
 - 2.2: /layout-manager T2 (accordion+table ≥md, floor chips+ListCards <md); generateRoomNumbers moved to lib/utils/room-numbers.ts; useAction hook added. UI-QA: passed (2 fixes: conflict chip contrast, accordion remount on new floors).
 - 2.3: Settings form + setup checklist on Home; timezone validated via DateTimeFormat (Node lists Asia/Calcutta); empty seed via ?empty=1. UI-QA: passed (2 fixes: progress ring ≤32px, collapse tap target).
+- M2 demo: e2e/milestones/m2.spec.ts covers empty→Moonlight+First 101–110+maintenance (desktop) and Second-floor bulk via full-height sheet (mobile); assert 3 of 4 done (seed STAFF) not demo's "2 of 4".
