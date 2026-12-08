@@ -1,0 +1,23 @@
+---
+description: Lodge Management System — always-on project rules for AI agents
+alwaysApply: true
+---
+
+# Lodge Management System: agent rules
+
+Before doing anything, read `docs/ai/00-README.md` and follow its sprint workflow.
+
+Must-know summary (the full rules are in `docs/ai/01-RULES.md`; read it every sprint):
+
+1. Work on **one sprint at a time**: the first unchecked item in `docs/ai/PROGRESS.md`. The sprint's instructions are in `docs/ai/sprints/M<n>-<name>/<n>.<m>-*.md`. Also read that milestone's `README.md`.
+2. Names, types, data model, seed data and test IDs come from `docs/ai/03-ARCHITECTURE.md`. Don't invent alternatives.
+3. UI follows `docs/ai/04-PRODUCT.md` (journeys, IA, page templates) and `docs/ai/02-DESIGN.md` (shadcn/ui, zinc + indigo, status colours with icon + label).
+   - **Desktop (≥1024px) is a web workspace**: sidebar, topbar, tables, side sheets.
+   - **Phone (<768px) is a native-feeling app**: AppHeader, bottom tab bar with a centre check-in FAB, bottom sheets, card lists, and the primary action in a sticky bottom bar.
+   - Use the `components/shell/*` primitives and exactly one `data-primary-action` per screen.
+   - Run the `docs/ai/05-UI-QA.md` checklist on screenshots after every UI sprint.
+4. This is **Next.js 16.5** with Cache Components: use `proxy.ts` (not middleware), put every cookie or DB read inside `<Suspense>`, never use `"use cache"`, and remember `params`/`searchParams` are Promises. Check `node_modules/next/dist/docs/` before using any Next API.
+5. Layering: UI → `lib/queries` / `lib/actions` → `lib/services` → `lib/db/models`. Services never import `next/*`. Every action starts with `requirePermission(...)`.
+6. **PII rule:** STAFF and public share viewers must never receive guest data. Remove it on the server via the restricted DTOs. The service worker (`public/sw.js`) caches only static assets and `/offline`, never HTML, RSC or API responses.
+7. Done means `npm run verify` exits 0. Never skip, delete or weaken tests, and never add `eslint-disable`.
+8. When finished: tick PROGRESS.md, add a note, and commit `feat(Mx.y): <title>`. No `Co-authored-by` trailers, and no `--no-verify`.

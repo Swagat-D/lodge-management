@@ -1,0 +1,9 @@
+#!/bin/sh
+# Removes any "Co-authored-by: ... Cursor ..." trailer that Cursor's agent adds to commit messages.
+# Enabled with: git config core.hooksPath .githooks   (npm "prepare" script does this automatically)
+msg_file="$1"
+tmp="$(mktemp)"
+grep -viE '^[[:space:]]*co-authored-by:.*cursor' "$msg_file" > "$tmp" || true
+# drop trailing blank lines left behind
+sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$tmp" > "$msg_file"
+rm -f "$tmp"

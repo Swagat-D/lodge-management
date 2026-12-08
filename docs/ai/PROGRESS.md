@@ -1,0 +1,60 @@
+# Sprint Progress
+
+Do the **first unchecked** sprint only. After `npm run verify` passes (and the UI QA for UI sprints), tick it and add a one-line note.
+At the end of a milestone, also do the milestone demo (00-README step 11) and tick the milestone.
+
+## M0 — Foundation · `sprints/M0-foundation/`
+- [ ] 0.1 Tooling & test infrastructure — `0.1-tooling.md`
+- [ ] 0.2 Design system & UI primitives — `0.2-design-system.md`
+- [x] 0.3 AI docs & rules — `0.3-ai-docs.md` (done during planning)
+- [ ] **Milestone M0 demo**
+
+## M1 — Auth & app shell · `sprints/M1-auth-and-shell/`
+- [ ] 1.1 Database connection & models — `1.1-db-models.md`
+- [ ] 1.2 Auth core, login, proxy, seed — `1.2-auth-core.md`
+- [ ] 1.3 Responsive app shell (web + mobile app) — `1.3-responsive-app-shell.md`
+- [ ] 1.4 User management — `1.4-user-management.md`
+- [ ] **Milestone M1 demo**
+
+## M2 — Lodge setup · `sprints/M2-lodge-setup/`
+- [ ] 2.1 Floor & room services/actions — `2.1-layout-services.md`
+- [ ] 2.2 Layout manager UI — `2.2-layout-manager-ui.md`
+- [ ] 2.3 Onboarding checklist & lodge profile — `2.3-onboarding-and-lodge-profile.md`
+- [ ] **Milestone M2 demo**
+
+## M3 — Stays · `sprints/M3-stays/`
+- [ ] 3.1 Stay service — `3.1-stay-service.md`
+- [ ] 3.2 Room sheet & check-in flow — `3.2-room-sheet-and-check-in.md`
+- [ ] 3.3 Stays list & room detail — `3.3-stays-and-room-detail.md`
+- [ ] **Milestone M3 demo**
+
+## M4 — Dashboard · `sprints/M4-dashboard/`
+- [ ] 4.1 Dashboard data — `4.1-dashboard-data.md`
+- [ ] 4.2 Dashboard (web mode) — `4.2-dashboard-web.md`
+- [ ] 4.3 Dashboard (app mode) & Today panel — `4.3-dashboard-app-and-today.md`
+- [ ] **Milestone M4 demo**
+
+## M5 — Sharing · `sprints/M5-sharing/`
+- [ ] 5.1 Staff restricted view & PII leak tests — `5.1-staff-view-and-pii.md`
+- [ ] 5.2 Public share links — `5.2-share-links.md`
+- [ ] **Milestone M5 demo**
+
+## M6 — Reports · `sprints/M6-reports/`
+- [ ] 6.1 Report engine — `6.1-report-engine.md`
+- [ ] 6.2 Reports UI — `6.2-reports-ui.md`
+- [ ] 6.3 Exports (CSV/XLSX) — `6.3-exports.md`
+- [ ] **Milestone M6 demo**
+
+## M7 — Mobile app (PWA) · `sprints/M7-mobile-app/`
+- [ ] 7.1 PWA: install, icons, service worker, offline — `7.1-pwa-install-offline.md`
+- [ ] 7.2 Mobile polish & journey tests — `7.2-mobile-polish-and-journeys.md`
+- [ ] **Milestone M7 demo**
+
+## M8 — Launch · `sprints/M8-launch/`
+- [ ] 8.1 Audit log — `8.1-audit-log.md`
+- [ ] 8.2 Quality pass (a11y, responsive, security) — `8.2-quality-pass.md`
+- [ ] 8.3 Deployment docs & smoke tests — `8.3-deploy.md`
+- [ ] **Milestone M8 demo**
+
+## Notes
+<!-- One line per sprint: "1.1: <note>". Use "BLOCKED: ..." if stuck. UI sprints add "UI-QA: passed (n fixes)". -->
