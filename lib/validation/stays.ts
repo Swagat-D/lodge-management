@@ -123,3 +123,21 @@ export const cancelStaySchema = z.object({
 });
 
 export type CancelStayInput = z.infer<typeof cancelStaySchema>;
+
+export const staySearchSchema = z.object({
+  tab: z.enum(["active", "past"]).default("active"),
+  q: z.string().trim().max(100).optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  floorId: objectIdSchema.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce
+    .number()
+    .int()
+    .refine((value) => value === 10 || value === 25 || value === 50, {
+      message: "pageSize must be 10, 25, or 50",
+    })
+    .default(25),
+});
+
+export type StaySearchInput = z.infer<typeof staySearchSchema>;

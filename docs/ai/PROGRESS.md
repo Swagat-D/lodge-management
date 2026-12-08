@@ -26,7 +26,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 ## M3 — Stays · `sprints/M3-stays/`
 - [x] 3.1 Stay service — `3.1-stay-service.md`
 - [x] 3.2 Room sheet & check-in flow — `3.2-room-sheet-and-check-in.md`
-- [ ] 3.3 Stays list & room detail — `3.3-stays-and-room-detail.md`
+- [x] 3.3 Stays list & room detail — `3.3-stays-and-room-detail.md`
 - [ ] **Milestone M3 demo**
 
 ## M4 — Dashboard · `sprints/M4-dashboard/`
@@ -74,3 +74,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - M2 demo: e2e/milestones/m2.spec.ts covers empty→Moonlight+First 101–110+maintenance (desktop) and Second-floor bulk via full-height sheet (mobile); assert 3 of 4 done (seed STAFF) not demo's "2 of 4".
 - 3.1: Stay lifecycle + unique-index concurrency; PII-free audits; restricted room DTO lists fields explicitly; concurrency test green ×3.
 - 3.2: Temp dashboard grid + RoomSheet/check-in 3-step; checkout default bumps past check-in minute; overlays drop blur (solid bg-black/40). UI-QA: passed (4 fixes: checkout race, a11y contrast/labels, mobile next→submit race, auth e2e for new dashboard).
+- 3.3: /stays T2 (table≥md, ListCards+search icon <md) + /rooms/[id] timeline; searchStays escaped regex; staff forbidden stays + restricted room history. UI-QA: passed (2 fixes: filter remount key, page-size aria-label).

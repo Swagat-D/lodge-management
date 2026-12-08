@@ -1,14 +1,23 @@
+import { TZDate } from "@date-fns/tz";
+import { differenceInCalendarDays } from "date-fns";
 import mongoose, { Types, type HydratedDocument } from "mongoose";
 import { connectDB } from "@/lib/db/connect";
 import { Floor } from "@/lib/db/models/floor";
 import { Room } from "@/lib/db/models/room";
 import { Stay, type GuestSubdoc, type StayDoc } from "@/lib/db/models/stay";
 import { toId, toIso } from "@/lib/db/serialize";
-import { toActiveStayView, type ActiveStayView } from "@/lib/dto/stays";
+import {
+  toActiveStayView,
+  type ActiveStayView,
+  type StayListBadgeStatus,
+  type StayListItem,
+  type StayTimelineItem,
+} from "@/lib/dto/stays";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/services/audit";
 import type { MoveTargetRoom } from "@/lib/dto/rooms";
 import type { Actor } from "@/lib/types";
+import { deriveRoomStatus } from "@/lib/utils/status";
 import type {
   AddGuestInput,
   CancelStayInput,
@@ -17,6 +26,7 @@ import type {
   GuestInput,
   MoveStayInput,
   RemoveGuestInput,
+  StaySearchInput,
   UpdateGuestInput,
   UpdateStayInput,
 } from "@/lib/validation/stays";
@@ -460,6 +470,7 @@ export async function listStaysForRoom(
       checkOutAt: string | null;
     }
   >;
+  timeline: StayTimelineItem[];
 }> {
   await connectDB();
   const filter = { roomId };
@@ -469,15 +480,181 @@ export async function listStaysForRoom(
     Stay.countDocuments(filter),
   ]);
 
+  const stays = items as StayLean[];
   return {
     total,
     page: options.page,
     pageSize: options.pageSize,
-    items: (items as StayLean[]).map((stay) => ({
+    items: stays.map((stay) => ({
       ...toActiveStayView(stay),
       roomId: toId(stay.roomId),
       status: stay.status,
       checkOutAt: toIso(stay.checkOutAt),
     })),
+    timeline: stays.map((stay) => {
+      const view = toActiveStayView(stay);
+      return {
+        id: view.id,
+        status: stay.status,
+        checkInAt: view.checkInAt,
+        expectedCheckOutAt: view.expectedCheckOutAt,
+        checkOutAt: toIso(stay.checkOutAt),
+        primaryGuestName: view.primaryGuestName,
+        guestCount: view.guests.length,
+      };
+    }),
   };
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function nightsForStay(checkInAt: Date, endAt: Date, timezone: string): number {
+  const start = new TZDate(checkInAt, timezone);
+  const end = new TZDate(endAt, timezone);
+  return Math.max(0, differenceInCalendarDays(end, start));
+}
+
+function badgeStatusForStay(stay: StayLean, now: Date, timezone: string): StayListBadgeStatus {
+  if (stay.status === "CHECKED_OUT") return "CHECKED_OUT";
+  if (stay.status === "CANCELLED") return "CANCELLED";
+  const roomStatus = deriveRoomStatus(
+    { isUnderMaintenance: false, activeStay: { expectedCheckOutAt: stay.expectedCheckOutAt } },
+    now,
+    timezone,
+  );
+  return roomStatus === "DUE_OUT" ? "DUE_OUT" : "ACTIVE";
+}
+
+export type StaySearchResult = {
+  items: StayListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export async function searchStays(
+  query: StaySearchInput,
+  timezone: string,
+): Promise<StaySearchResult> {
+  await connectDB();
+  const now = new Date();
+  const clauses: Record<string, unknown>[] = [];
+
+  if (query.tab === "active") {
+    clauses.push({ status: "ACTIVE" });
+  } else {
+    clauses.push({ status: { $in: ["CHECKED_OUT", "CANCELLED"] } });
+  }
+
+  if (query.q?.trim()) {
+    const re = new RegExp(escapeRegex(query.q.trim()), "i");
+    const matchingRooms = await Room.find({ number: re, isArchived: false })
+      .select("_id")
+      .lean()
+      .exec();
+    const roomIds = matchingRooms.map((room) => room._id);
+    const or: Record<string, unknown>[] = [
+      { "guests.fullName": re },
+      { "guests.phone": re },
+      { "guests.idNumber": re },
+    ];
+    if (roomIds.length > 0) {
+      or.push({ roomId: { $in: roomIds } });
+    }
+    clauses.push({ $or: or });
+  }
+
+  if (query.floorId) {
+    const floorRooms = await Room.find({ floorId: query.floorId, isArchived: false })
+      .select("_id")
+      .lean()
+      .exec();
+    clauses.push({ roomId: { $in: floorRooms.map((room) => room._id) } });
+  }
+
+  if (query.from || query.to) {
+    const from = query.from ?? new Date(0);
+    const to = query.to ?? new Date("9999-12-31T23:59:59.999Z");
+    clauses.push({ checkInAt: { $lte: to } });
+    if (now.getTime() >= from.getTime()) {
+      clauses.push({
+        $or: [
+          { checkOutAt: { $gte: from } },
+          { checkOutAt: null },
+          { checkOutAt: { $exists: false } },
+        ],
+      });
+    } else {
+      clauses.push({ checkOutAt: { $gte: from } });
+    }
+  }
+
+  const filter = clauses.length === 1 ? clauses[0]! : { $and: clauses };
+  const sort: Record<string, 1 | -1> =
+    query.tab === "active" ? { expectedCheckOutAt: 1 } : { checkOutAt: -1 };
+  const skip = (query.page - 1) * query.pageSize;
+
+  const [docs, total] = await Promise.all([
+    Stay.find(filter).sort(sort).skip(skip).limit(query.pageSize).lean().exec(),
+    Stay.countDocuments(filter),
+  ]);
+
+  const stays = docs as StayLean[];
+  const roomIdList = [...new Set(stays.map((stay) => toId(stay.roomId)))];
+  const rooms = await Room.find({ _id: { $in: roomIdList } })
+    .lean()
+    .exec();
+  const floorIdList = [...new Set(rooms.map((room) => toId(room.floorId)))];
+  const floors = await Floor.find({ _id: { $in: floorIdList } })
+    .select("name")
+    .lean()
+    .exec();
+  const floorNameById = new Map(floors.map((floor) => [toId(floor._id), floor.name]));
+  const roomById = new Map(
+    rooms.map((room) => [
+      toId(room._id),
+      {
+        number: room.number,
+        floorName: floorNameById.get(toId(room.floorId)) ?? "",
+      },
+    ]),
+  );
+
+  const items: StayListItem[] = stays.map((stay) => {
+    const room = roomById.get(toId(stay.roomId));
+    const primary = stay.guests.find((guest) => guest.isPrimary) ?? stay.guests[0];
+    const endAt = stay.checkOutAt ?? stay.expectedCheckOutAt;
+    return {
+      id: toId(stay._id),
+      roomId: toId(stay.roomId),
+      roomNumber: room?.number ?? "",
+      floorName: room?.floorName ?? "",
+      status: badgeStatusForStay(stay, now, timezone),
+      checkInAt: toIso(stay.checkInAt)!,
+      expectedCheckOutAt: toIso(stay.expectedCheckOutAt)!,
+      checkOutAt: toIso(stay.checkOutAt),
+      primaryGuestName: primary?.fullName ?? "",
+      primaryGuestPhone: primary?.phone ?? "",
+      guestCount: stay.guests.length,
+      nights: nightsForStay(stay.checkInAt, endAt, timezone),
+    };
+  });
+
+  return {
+    items,
+    total,
+    page: query.page,
+    pageSize: query.pageSize,
+  };
+}
+
+export async function countStaysByTab(): Promise<{ active: number; past: number }> {
+  await connectDB();
+  const [active, past] = await Promise.all([
+    Stay.countDocuments({ status: "ACTIVE" }),
+    Stay.countDocuments({ status: { $in: ["CHECKED_OUT", "CANCELLED"] } }),
+  ]);
+  return { active, past };
 }

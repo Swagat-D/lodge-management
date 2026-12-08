@@ -38,7 +38,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/stays",
         icon: "stays",
         permission: "guest:read",
-        ready: false,
+        ready: true,
       },
     ],
   },

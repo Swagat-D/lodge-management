@@ -10,6 +10,7 @@ import {
   checkOut,
   getStayById,
   listMoveTargets,
+  listStaysForRoom,
   moveStay,
   removeGuest,
   updateGuest,
@@ -126,5 +127,27 @@ export async function listMoveTargetsAction(input: unknown) {
     await requirePermission("stay:write");
     const parsed = listMoveTargetsSchema.parse(input);
     return listMoveTargets(parsed.stayId);
+  });
+}
+
+const listRoomHistorySchema = z.object({
+  roomId: objectIdSchema,
+  page: z.coerce.number().int().min(1).default(1),
+});
+
+export async function listRoomHistoryAction(input: unknown) {
+  return runAction(async () => {
+    await requirePermission("guest:read");
+    const parsed = listRoomHistorySchema.parse(input);
+    const history = await listStaysForRoom(parsed.roomId, {
+      page: parsed.page,
+      pageSize: 10,
+    });
+    return {
+      total: history.total,
+      page: history.page,
+      pageSize: history.pageSize,
+      timeline: history.timeline,
+    };
   });
 }

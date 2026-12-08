@@ -77,3 +77,36 @@ export function toActiveStayView(stay: StaySource): ActiveStayView {
     notes: stay.notes ?? null,
   };
 }
+
+export type StayListBadgeStatus = "ACTIVE" | "DUE_OUT" | "CHECKED_OUT" | "CANCELLED";
+
+export type StayListItem = {
+  id: string;
+  roomId: string;
+  roomNumber: string;
+  floorName: string;
+  status: StayListBadgeStatus;
+  checkInAt: string;
+  expectedCheckOutAt: string;
+  checkOutAt: string | null;
+  primaryGuestName: string;
+  primaryGuestPhone: string;
+  guestCount: number;
+  nights: number;
+};
+
+export type StayTimelineItem = {
+  id: string;
+  status: "ACTIVE" | "CHECKED_OUT" | "CANCELLED";
+  checkInAt: string;
+  expectedCheckOutAt: string;
+  checkOutAt: string | null;
+  primaryGuestName: string;
+  guestCount: number;
+};
+
+export type FloorOption = {
+  id: string;
+  name: string;
+  level: number;
+};
