@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CaretLeft } from "@phosphor-icons/react";
 import { useScrolled } from "@/hooks/use-scrolled";
+import { BackButton } from "@/components/shell/back-button";
 import { headerChip } from "@/components/shell/header-chip";
 import { useLodgeName } from "@/components/shell/lodge-context";
 import { LodgeSeal } from "@/components/shell/lodge-seal";
@@ -59,9 +59,9 @@ export function AppHeader({ title, pageName, subtitle, back, actions, below }: A
     >
       <div className="flex items-center gap-2.5">
         {back ? (
-          <Link href={back.href} aria-label={back.label ?? "Back"} className={headerChip()}>
+          <BackButton href={back.href} label={back.label} className={headerChip()}>
             <CaretLeft className="size-5" weight="bold" />
-          </Link>
+          </BackButton>
         ) : lodgeName ? (
           <LodgeSeal name={lodgeName} className="size-9" />
         ) : null}

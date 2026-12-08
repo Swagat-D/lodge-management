@@ -51,7 +51,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/reports",
         icon: "reports",
         permission: "report:read",
-        ready: false,
+        ready: true,
       },
     ],
   },
@@ -147,7 +147,9 @@ export function navForRole(role: Role): {
 export function titleForPath(pathname: string): string {
   const all = [...NAV_GROUPS.flatMap((g) => g.items), MORE_ITEM];
   const match = all.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-  return match?.title ?? "Lodge Manager";
+  if (match) return match.title;
+  if (pathname.startsWith("/rooms/")) return "Room";
+  return "Lodge Manager";
 }
 
 /** Pure helper used by useKeyboardOpen and unit tests. */

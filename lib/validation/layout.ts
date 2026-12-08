@@ -67,6 +67,8 @@ export const bulkRoomsSchema = z
     padTo: z.number().int().min(0).max(4).optional(),
     type: z.enum(ROOM_TYPES),
     capacity: z.number().int().min(1).max(20),
+    /** Leave numbers that already exist alone and add the rest, instead of failing the batch. */
+    skipExisting: z.boolean().default(false),
   })
   .superRefine((value, ctx) => {
     if (value.end < value.start) {

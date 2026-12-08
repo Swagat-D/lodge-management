@@ -1,32 +1,20 @@
 "use client";
 
-import { Bed, MagnifyingGlass } from "@phosphor-icons/react";
+import { Bed } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import type { FloorOption, StayListItem } from "@/lib/dto/stays";
-import type { StaySearchInput } from "@/lib/validation/stays";
+import type { StaysPageData } from "@/lib/queries/stays";
 import { EmptyState } from "@/components/common/empty-state";
-import { headerChip } from "@/components/shell/header-chip";
 import { Page } from "@/components/shell/page";
 import { StaysPagination } from "@/components/stays/pagination";
-import { StaysFilters, buildStaysHref } from "@/components/stays/stays-filters";
+import { StaysFilters, StaysSearchField, buildStaysHref } from "@/components/stays/stays-filters";
+import { StaysSummary } from "@/components/stays/stays-summary";
 import { StaysTable } from "@/components/stays/stays-table";
 
-export type StaysScreenData = {
-  items: StayListItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  activeCount: number;
-  pastCount: number;
-  timezone: string;
-  floors: FloorOption[];
-  query: StaySearchInput;
-};
+export type StaysScreenData = StaysPageData;
 
 export function StaysScreen({ data }: { data: StaysScreenData }) {
   const pathname = usePathname();
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const tab = data.query.tab;
 
   function href(overrides: Record<string, string | undefined>) {
     return buildStaysHref(pathname, data.query, overrides);
@@ -35,27 +23,25 @@ export function StaysScreen({ data }: { data: StaysScreenData }) {
   return (
     <Page
       title="Stays"
-      description="Everyone currently in-house and past stays."
-      mobileActions={
-        <button
-          type="button"
-          className={headerChip()}
-          aria-label="Search stays"
-          data-testid="stays-search-toggle"
-          onClick={() => setMobileSearchOpen((value) => !value)}
-        >
-          <MagnifyingGlass className="size-5" />
-        </button>
-      }
+      description="Who is in the building, and everyone who has stayed."
+      mobileBelow={<StaysSearchField query={data.query} />}
       toolbar={
-        <StaysFilters
-          query={data.query}
-          floors={data.floors}
-          activeCount={data.activeCount}
-          pastCount={data.pastCount}
-          mobileSearchOpen={mobileSearchOpen}
-          onMobileSearchOpenChange={setMobileSearchOpen}
-        />
+        <div className="space-y-3 md:space-y-4">
+          <div className={tab === "past" ? "hidden md:block" : undefined}>
+            <StaysSummary
+              tab={tab}
+              summary={data.summary}
+              checkoutTime={data.checkoutTime}
+              timezone={data.timezone}
+            />
+          </div>
+          <StaysFilters
+            query={data.query}
+            floors={data.floors}
+            activeCount={data.activeCount}
+            pastCount={data.pastCount}
+          />
+        </div>
       }
     >
       <div className="space-y-4" data-testid="stays-page">
@@ -63,31 +49,43 @@ export function StaysScreen({ data }: { data: StaysScreenData }) {
           <EmptyState
             icon={Bed}
             title={
-              data.query.tab === "active"
-                ? "No guests in-house right now"
-                : "No past stays match your filters"
+              tab === "active" ? "No guests in-house right now" : "No past stays match your filters"
             }
           />
         ) : (
           <>
-            <StaysTable items={data.items} timezone={data.timezone} tab={data.query.tab} />
-            <div className="hidden md:block">
-              <StaysPagination
-                page={data.page}
-                pageSize={data.pageSize}
-                total={data.total}
-                buildHref={href}
-              />
-            </div>
-            <div className="md:hidden">
-              <StaysPagination
-                page={data.page}
-                pageSize={data.pageSize}
-                total={data.total}
-                buildHref={href}
-                loadMore
-              />
-            </div>
+            <StaysTable
+              items={data.items}
+              timezone={data.timezone}
+              tab={tab}
+              nowIso={data.generatedAt}
+              canCheckOut={data.canCheckOut}
+            />
+            {tab === "active" && data.total <= data.pageSize ? (
+              <p className="text-muted-foreground hidden text-sm md:block">
+                {data.total} {data.total === 1 ? "stay" : "stays"} in-house
+              </p>
+            ) : (
+              <>
+                <div className="hidden md:block">
+                  <StaysPagination
+                    page={data.page}
+                    pageSize={data.pageSize}
+                    total={data.total}
+                    buildHref={href}
+                  />
+                </div>
+                <div className="md:hidden">
+                  <StaysPagination
+                    page={data.page}
+                    pageSize={data.pageSize}
+                    total={data.total}
+                    buildHref={href}
+                    loadMore
+                  />
+                </div>
+              </>
+            )}
           </>
         )}
       </div>

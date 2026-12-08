@@ -92,6 +92,50 @@ describe("rooms service", () => {
     expect(await Room.countDocuments({ floorId: floor.id })).toBe(2);
   });
 
+  it("bulk with skipExisting adds only the free numbers and reports the skipped ones", async () => {
+    const actor = await seedAdmin();
+    const floor = await createFloor({ name: "Second", level: 2 }, actor);
+    await createRoom(
+      { number: "203", floorId: floor.id, type: "SINGLE", capacity: 1, amenities: [] },
+      actor,
+    );
+
+    const result = await bulkCreateRooms(
+      { floorId: floor.id, start: 201, end: 205, type: "DOUBLE", capacity: 2, skipExisting: true },
+      actor,
+    );
+
+    expect(result.created).toBe(4);
+    expect(result.numbers).toEqual(["201", "202", "204", "205"]);
+    expect(result.skipped).toEqual(["203"]);
+    expect(await Room.countDocuments({ floorId: floor.id })).toBe(5);
+    const kept = await Room.findOne({ number: "203" }).lean();
+    expect(kept?.type).toBe("SINGLE");
+  });
+
+  it("bulk with skipExisting still refuses when every number is taken", async () => {
+    const actor = await seedAdmin();
+    const floor = await createFloor({ name: "First", level: 1 }, actor);
+    await createRoom(
+      { number: "101", floorId: floor.id, type: "SINGLE", capacity: 1, amenities: [] },
+      actor,
+    );
+
+    await expect(
+      bulkCreateRooms(
+        {
+          floorId: floor.id,
+          start: 101,
+          end: 101,
+          type: "DOUBLE",
+          capacity: 2,
+          skipExisting: true,
+        },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
   it("bulk rejects >100 rooms", async () => {
     const parsed = bulkRoomsSchema.safeParse({
       floorId: "507f1f77bcf86cd799439011",

@@ -123,7 +123,7 @@ export function RoomDetailScreen({ data }: { data: RoomDetailScreenData }) {
       title={`Room ${room.number}`}
       description={description}
       mobileSubtitle={description}
-      back={{ href: "/dashboard", label: "Back to dashboard" }}
+      back={{ href: "/dashboard", label: "Back", desktop: true }}
       mobilePrimaryAction={primaryAction}
       primaryAction={<div className="hidden md:block">{primaryAction}</div>}
     >

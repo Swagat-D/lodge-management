@@ -123,16 +123,21 @@ export function BulkRoomsDialog({
   }, [watched.end, watched.padTo, watched.prefix, watched.start]);
 
   const conflicts = preview.filter((n) => existing.has(n));
+  const fresh = preview.filter((n) => !existing.has(n));
   const hasConflicts = conflicts.length > 0;
+  const nothingToAdd = preview.length > 0 && fresh.length === 0;
 
   const { run, isPending } = useAction(bulkCreateRoomsAction, {
     form: form as never,
-    successMessage: (data) => `Added ${data.created} rooms to ${floor?.name ?? "floor"}`,
+    successMessage: (data) =>
+      `Added ${data.created} ${data.created === 1 ? "room" : "rooms"} to ${floor?.name ?? "floor"}${
+        data.skipped.length > 0 ? ` · skipped ${data.skipped.join(", ")} (already exist)` : ""
+      }`,
     onSuccess: () => onOpenChange(false),
   });
 
   function onSubmit(values: BulkFormValues) {
-    if (hasConflicts || !floor) return;
+    if (nothingToAdd || !floor) return;
     void run({
       floorId: values.floorId,
       prefix: values.prefix ?? "",
@@ -141,15 +146,18 @@ export function BulkRoomsDialog({
       padTo: values.padTo === "none" ? undefined : Number(values.padTo),
       type: values.type,
       capacity: values.capacity,
+      skipExisting: hasConflicts,
     });
   }
 
   const previewText =
     preview.length === 0
       ? "Enter a valid From and To range."
-      : `Will create ${preview.length} rooms: ${preview.slice(0, 3).join(", ")}${
-          preview.length > 3 ? ` … ${preview[preview.length - 1]}` : ""
-        }`;
+      : nothingToAdd
+        ? "All of these rooms already exist."
+        : `Will create ${fresh.length} ${fresh.length === 1 ? "room" : "rooms"}: ${fresh
+            .slice(0, 3)
+            .join(", ")}${fresh.length > 3 ? ` … ${fresh[fresh.length - 1]}` : ""}`;
 
   return (
     <ResponsiveDialog
@@ -160,12 +168,14 @@ export function BulkRoomsDialog({
         <Button
           type="submit"
           form="bulk-rooms-form"
-          disabled={isPending || hasConflicts || preview.length === 0}
+          disabled={isPending || nothingToAdd || preview.length === 0}
           data-testid="bulk-rooms-submit"
           className="w-full md:w-auto"
         >
           {isPending ? <CircleNotch className="size-4 animate-spin" weight="regular" /> : null}
-          {preview.length > 0 ? `Add ${preview.length} rooms` : "Add rooms"}
+          {fresh.length > 0
+            ? `Add ${fresh.length} ${fresh.length === 1 ? "room" : "rooms"}`
+            : "Add rooms"}
         </Button>
       }
     >
@@ -330,19 +340,23 @@ export function BulkRoomsDialog({
                       className={cn(
                         "font-display inline-flex items-center rounded-md border px-2 py-0.5 text-xs",
                         conflict
-                          ? "border-foreground bg-background text-foreground font-medium"
+                          ? "border-border text-muted-foreground border-dashed bg-transparent line-through"
                           : "border-border bg-background text-foreground",
                       )}
                     >
                       {number}
+                      {conflict ? (
+                        <span className="sr-only"> (already exists, skipped)</span>
+                      ) : null}
                     </span>
                   );
                 })}
               </div>
             ) : null}
             {hasConflicts ? (
-              <p className="text-foreground text-sm font-medium">
+              <p className="text-muted-foreground text-sm" data-testid="bulk-conflicts">
                 Already exists: {conflicts.join(", ")}
+                {nothingToAdd ? "" : " — these will be skipped."}
               </p>
             ) : null}
           </div>

@@ -6,6 +6,7 @@ import { LastUpdatedSlotProvider } from "@/components/layout/last-updated-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
+import { NavigationTracker } from "@/components/shell/back-button";
 import { LodgeNameProvider } from "@/components/shell/lodge-context";
 import { PagePrimaryProvider } from "@/components/shell/page-primary";
 import { Topbar } from "@/components/shell/topbar";
@@ -44,6 +45,7 @@ export function AppShell({
 
   return (
     <LodgeNameProvider name={lodgeName}>
+      <NavigationTracker />
       <PagePrimaryProvider>
         <LastUpdatedSlotProvider>
           <SidebarProvider

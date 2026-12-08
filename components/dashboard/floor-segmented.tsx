@@ -32,7 +32,10 @@ const SEGMENT_ON =
 
 export function FloorSegmented({ floors, floorId, onFloorChange }: FloorSegmentedProps) {
   return (
-    <div data-testid="floor-segmented" className="bg-paper sticky top-[var(--app-header-h,3.5rem)] z-10 -mx-4 px-4 py-2">
+    <div
+      data-testid="floor-segmented"
+      className="bg-paper sticky top-[var(--app-header-h,3.5rem)] z-10 -mx-4 px-4 py-2"
+    >
       <div className="bg-muted flex gap-0.5 rounded-lg p-0.5">
         <button
           type="button"

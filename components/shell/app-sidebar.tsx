@@ -32,6 +32,12 @@ type AppSidebarProps = {
 export function AppSidebar({ lodgeName, groups, name, email, role, className }: AppSidebarProps) {
   const pathname = usePathname();
 
+  // Day-to-day pages sit together with no headings; only Setup keeps a label.
+  const sections = [
+    { label: null, items: groups.filter((g) => g.label !== "Setup").flatMap((g) => g.items) },
+    ...groups.filter((g) => g.label === "Setup" && g.items.length > 0),
+  ].filter((section) => section.items.length > 0);
+
   return (
     <Sidebar data-testid="app-sidebar" variant="inset" collapsible="icon" className={className}>
       <SidebarHeader>
@@ -52,12 +58,12 @@ export function AppSidebar({ lodgeName, groups, name, email, role, className }: 
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+        {sections.map((section) => (
+          <SidebarGroup key={section.label ?? "main"}>
+            {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => {
+                {section.items.map((item) => {
                   const Icon = NAV_ICONS[item.icon];
                   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (

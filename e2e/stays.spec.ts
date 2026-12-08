@@ -61,6 +61,34 @@ test.describe("stays admin", () => {
     await expect(visibleTestId(page, "stays-search")).toHaveValue("Past Guest 1");
   });
 
+  test("date filter can be cleared back to all time", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/stays?tab=past&from=2026-12-01&to=2026-12-09");
+    await expect(page.getByTestId("stays-clear-dates")).toBeVisible();
+    await page.getByTestId("stays-clear-dates").click();
+    await expect(page).not.toHaveURL(/from=|to=/);
+    await expect(page.getByText("Showing 1–25 of 40")).toBeVisible();
+  });
+
+  test("clicking a stay row opens the room", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/stays");
+    await page
+      .locator('[data-testid^="stay-row-"]')
+      .first()
+      .getByText(/^Night \d+ of \d+$/)
+      .click();
+    await expect(page.getByTestId("room-detail")).toBeVisible();
+  });
+
+  test("phone filter sheet Clear removes date filters", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "mobile only");
+    await page.goto("/stays?tab=past&from=2026-12-01");
+    await visibleTestId(page, "stays-filters-chip").tap();
+    await page.getByRole("button", { name: "Clear" }).tap();
+    await expect(page).not.toHaveURL(/from=/);
+  });
+
   test("room detail shows history timeline", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.goto("/stays?tab=past");

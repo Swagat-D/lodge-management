@@ -46,3 +46,7 @@ next-env.d.ts
 /test-results
 /playwright-report
 /blob-report
+
+# impeccable: per-developer config and session state
+.impeccable/config.local.json
+.impeccable/questions/

@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { differenceInCalendarDays } from "date-fns";
+import { differenceInCalendarDays, startOfDay, startOfMonth } from "date-fns";
 import mongoose, { Types, type HydratedDocument } from "mongoose";
 import { connectDB } from "@/lib/db/connect";
 import { Floor } from "@/lib/db/models/floor";
@@ -663,4 +663,119 @@ export async function countStaysByTab(): Promise<{ active: number; past: number 
     Stay.countDocuments({ status: { $in: ["CHECKED_OUT", "CANCELLED"] } }),
   ]);
   return { active, past };
+}
+
+export type StaySummary = {
+  inHouse: number;
+  guestsInHouse: number;
+  roomsInHouse: number;
+  dueOut: number;
+  overdue: number;
+  arrivedToday: number;
+  arrivedRooms: string[];
+  /** Average nights of stays that ended this month, or of all past stays when none did. */
+  avgNights: number | null;
+  avgScope: "month" | "all";
+  past: {
+    total: number;
+    since: string | null;
+    thisMonth: number;
+    thisMonthGuests: number;
+    nightsSold: number;
+    cancelled: number;
+  };
+};
+
+type SummaryRow = {
+  _id: Types.ObjectId;
+  roomId: Types.ObjectId;
+  status: "ACTIVE" | "CHECKED_OUT" | "CANCELLED";
+  checkInAt: Date;
+  expectedCheckOutAt: Date;
+  checkOutAt?: Date | null;
+  guestCount: number;
+};
+
+/** Figures for the Stays summary card. One pass over stays, projected to dates and guest counts. */
+export async function getStaySummary(timezone: string, now = new Date()): Promise<StaySummary> {
+  await connectDB();
+  const zoned = new TZDate(now, timezone);
+  const startToday = new Date(startOfDay(zoned).getTime());
+  const startMonth = new Date(startOfMonth(zoned).getTime());
+
+  const rows = await Stay.aggregate<SummaryRow>([
+    {
+      $project: {
+        roomId: 1,
+        status: 1,
+        checkInAt: 1,
+        expectedCheckOutAt: 1,
+        checkOutAt: 1,
+        guestCount: { $size: "$guests" },
+      },
+    },
+  ]).exec();
+
+  const active = rows.filter((row) => row.status === "ACTIVE");
+  const past = rows.filter((row) => row.status !== "ACTIVE");
+  const checkedOut = past.filter((row) => row.status === "CHECKED_OUT");
+  const nightsOf = (row: SummaryRow) =>
+    nightsForStay(row.checkInAt, row.checkOutAt ?? row.expectedCheckOutAt, timezone);
+
+  let dueOut = 0;
+  let overdue = 0;
+  for (const row of active) {
+    const status = deriveRoomStatus(
+      { isUnderMaintenance: false, activeStay: { expectedCheckOutAt: row.expectedCheckOutAt } },
+      now,
+      timezone,
+    );
+    if (status === "DUE_OUT") dueOut += 1;
+    if (row.expectedCheckOutAt.getTime() < now.getTime()) overdue += 1;
+  }
+
+  const arrived = rows.filter(
+    (row) => row.status !== "CANCELLED" && row.checkInAt.getTime() >= startToday.getTime(),
+  );
+  const arrivedRoomDocs = arrived.length
+    ? await Room.find({ _id: { $in: arrived.map((row) => row.roomId) } })
+        .select("number")
+        .lean()
+        .exec()
+    : [];
+
+  const endedThisMonth = checkedOut.filter(
+    (row) => (row.checkOutAt ?? row.expectedCheckOutAt).getTime() >= startMonth.getTime(),
+  );
+  const avgPool = endedThisMonth.length > 0 ? endedThisMonth : checkedOut;
+  const avgNights =
+    avgPool.length > 0
+      ? Math.round((avgPool.reduce((sum, row) => sum + nightsOf(row), 0) / avgPool.length) * 10) /
+        10
+      : null;
+
+  const earliest = past.reduce<Date | null>(
+    (min, row) => (!min || row.checkInAt < min ? row.checkInAt : min),
+    null,
+  );
+
+  return {
+    inHouse: active.length,
+    guestsInHouse: active.reduce((sum, row) => sum + row.guestCount, 0),
+    roomsInHouse: new Set(active.map((row) => toId(row.roomId))).size,
+    dueOut,
+    overdue,
+    arrivedToday: arrived.length,
+    arrivedRooms: arrivedRoomDocs.map((room) => room.number).sort(),
+    avgNights,
+    avgScope: endedThisMonth.length > 0 ? "month" : "all",
+    past: {
+      total: past.length,
+      since: earliest ? earliest.toISOString() : null,
+      thisMonth: endedThisMonth.length,
+      thisMonthGuests: endedThisMonth.reduce((sum, row) => sum + row.guestCount, 0),
+      nightsSold: checkedOut.reduce((sum, row) => sum + nightsOf(row), 0),
+      cancelled: past.length - checkedOut.length,
+    },
+  };
 }

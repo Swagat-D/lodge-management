@@ -23,10 +23,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+/** What check-out needs: a full ActiveStayView, or a list row that only knows the guest count. */
+export type CheckOutStay = Pick<ActiveStayView, "id" | "checkInAt" | "expectedCheckOutAt"> &
+  ({ guests: readonly unknown[] } | { guestCount: number });
+
 type CheckOutDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  stay: ActiveStayView;
+  stay: CheckOutStay;
   roomNumber: string;
   timezone: string;
 };
@@ -55,6 +59,7 @@ function CheckOutDialogInner({
     defaultCheckOutLocal(stay.checkInAt, timezone),
   );
   const nights = nightsBetween(stay.checkInAt, stay.expectedCheckOutAt, timezone);
+  const guestCount = "guestCount" in stay ? stay.guestCount : stay.guests.length;
 
   const { run, isPending } = useAction(checkOutAction, {
     successMessage: `Checked out room ${roomNumber}`,
@@ -70,7 +75,7 @@ function CheckOutDialogInner({
         <AlertDialogHeader>
           <AlertDialogTitle>Check out room {roomNumber}?</AlertDialogTitle>
           <AlertDialogDescription>
-            {stay.guests.length} {stay.guests.length === 1 ? "guest" : "guests"} · stayed {nights}{" "}
+            {guestCount} {guestCount === 1 ? "guest" : "guests"} · stayed {nights}{" "}
             {nights === 1 ? "night" : "nights"}. The room will become available.
           </AlertDialogDescription>
         </AlertDialogHeader>

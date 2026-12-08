@@ -160,7 +160,7 @@ export async function createRoom(input: RoomInput, actor: Actor): Promise<RoomAd
 export async function bulkCreateRooms(
   input: BulkRoomsInput,
   actor: Actor,
-): Promise<{ created: number; numbers: string[] }> {
+): Promise<{ created: number; numbers: string[]; skipped: string[] }> {
   await connectDB();
   const floor = await assertFloorUsable(input.floorId);
 
@@ -171,10 +171,19 @@ export async function bulkCreateRooms(
     padTo: input.padTo,
   }).map(normalizeRoomNumber);
 
+  // Archived rooms keep their numbers too: a number is only ever used once.
   const existing = await Room.find({ number: { $in: numbers } })
     .select("number")
     .lean();
-  if (existing.length > 0) {
+  const taken = new Set(existing.map((room) => room.number));
+  const skipped = input.skipExisting
+    ? numbers.filter((number) => taken.has(number)).sort(naturalRoomNumberCompare)
+    : [];
+  const toCreate = input.skipExisting ? numbers.filter((number) => !taken.has(number)) : numbers;
+  if (toCreate.length === 0) {
+    throw new AppError("CONFLICT", "All of these room numbers already exist.");
+  }
+  if (!input.skipExisting && existing.length > 0) {
     const listed = existing
       .map((r) => r.number)
       .sort(naturalRoomNumberCompare)
@@ -188,7 +197,7 @@ export async function bulkCreateRooms(
     .lean();
   let nextSort = (maxSort?.sortOrder ?? 0) + 1;
 
-  const docs = numbers.map((number) => ({
+  const docs = toCreate.map((number) => ({
     number,
     floorId: floor._id,
     type: input.type,
@@ -223,10 +232,12 @@ export async function bulkCreateRooms(
     action: "ROOM_BULK_CREATE",
     entity: "room",
     entityId: toId(floor._id),
-    summary: `Added ${numbers.length} rooms to ${floor.name}`,
+    summary: `Added ${toCreate.length} rooms to ${floor.name}${
+      skipped.length > 0 ? ` (skipped ${skipped.join(", ")})` : ""
+    }`,
   });
 
-  return { created: numbers.length, numbers };
+  return { created: toCreate.length, numbers: toCreate, skipped };
 }
 
 export async function updateRoom(

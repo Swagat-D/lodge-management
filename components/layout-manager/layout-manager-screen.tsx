@@ -1,18 +1,14 @@
 "use client";
 
-import { Buildings } from "@phosphor-icons/react";
+import { Buildings, Plus } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { archiveFloorAction, archiveRoomAction, reorderFloorsAction } from "@/lib/actions/layout";
 import type { FloorView, RoomAdminRow } from "@/lib/dto/layout";
 import { useAction } from "@/hooks/use-action";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { BulkRoomsDialog } from "@/components/layout-manager/bulk-rooms-dialog";
 import { FloorFormDialog } from "@/components/layout-manager/floor-form-dialog";
-import {
-  FloorListDesktop,
-  FloorSwitcherMobile,
-  MobileFloorMenu,
-} from "@/components/layout-manager/floor-list";
+import { bedCount, FloorAccordion, plural } from "@/components/layout-manager/floor-list";
+import { headerChip } from "@/components/shell/header-chip";
 import { capacityLabel, roomTypeLabel } from "@/components/layout-manager/layout-helpers";
 import { MaintenanceDialog } from "@/components/layout-manager/maintenance-dialog";
 import { RoomFormDialog } from "@/components/layout-manager/room-form-dialog";
@@ -37,9 +33,6 @@ type LayoutManagerScreenProps = {
 };
 
 export function LayoutManagerScreen({ floors, roomsByFloor }: LayoutManagerScreenProps) {
-  const isDesktop = useMediaQuery("(min-width: 768px)");
-  const [selectedFloorId, setSelectedFloorId] = useState(floors[0]?.id ?? null);
-
   const [floorFormOpen, setFloorFormOpen] = useState(false);
   const [floorFormMode, setFloorFormMode] = useState<"create" | "edit">("create");
   const [editingFloor, setEditingFloor] = useState<FloorView | null>(null);
@@ -59,11 +52,6 @@ export function LayoutManagerScreen({ floors, roomsByFloor }: LayoutManagerScree
   const allRooms = useMemo(() => Object.values(roomsByFloor).flat(), [roomsByFloor]);
   const existingNumbers = useMemo(() => allRooms.map((room) => room.number), [allRooms]);
   const maintenanceCount = allRooms.filter((room) => room.isUnderMaintenance).length;
-
-  const selectedFloor = floors.find((floor) => floor.id === selectedFloorId) ?? floors[0] ?? null;
-  const selectedIndex = selectedFloor
-    ? floors.findIndex((floor) => floor.id === selectedFloor.id)
-    : -1;
 
   const reorder = useAction(reorderFloorsAction);
   const archiveFloor = useAction(archiveFloorAction, {
@@ -138,57 +126,57 @@ export function LayoutManagerScreen({ floors, roomsByFloor }: LayoutManagerScree
   const summary =
     floors.length === 0
       ? null
-      : `${floors.length} ${floors.length === 1 ? "floor" : "floors"} · ${allRooms.length} ${
-          allRooms.length === 1 ? "room" : "rooms"
-        } · ${maintenanceCount} under maintenance`;
+      : [
+          plural(floors.length, "floor"),
+          plural(allRooms.length, "room"),
+          plural(bedCount(allRooms), "bed"),
+          ...(maintenanceCount > 0 ? [`${maintenanceCount} in maintenance`] : []),
+        ].join(" · ");
+
+  const mobileSummary =
+    floors.length === 0
+      ? null
+      : [
+          plural(floors.length, "floor"),
+          plural(allRooms.length, "room"),
+          ...(maintenanceCount > 0 ? [`${maintenanceCount} in maintenance`] : []),
+        ].join(" · ");
 
   const addFloorDesktop = (
-    <Button type="button" data-primary-action data-testid="add-floor" onClick={openCreateFloor}>
+    <Button type="button" variant="outline" data-testid="add-floor" onClick={openCreateFloor}>
+      <Plus className="size-4" weight="bold" aria-hidden />
       Add floor
     </Button>
   );
   const addFloorMobile = (
-    <Button
+    <button
       type="button"
-      data-primary-action
+      aria-label="Add floor"
       data-testid="add-floor"
       onClick={openCreateFloor}
-      className="w-full"
+      className={headerChip()}
     >
-      Add floor
-    </Button>
+      <Plus className="size-5" weight="bold" aria-hidden />
+    </button>
   );
 
   return (
     <Page
       title="Lodge layout"
-      description="Floors and rooms in your building."
-      back={{ href: "/more" }}
-      primaryAction={addFloorDesktop}
-      mobilePrimaryAction={addFloorMobile}
-      mobileActions={
-        isDesktop ? undefined : (
-          <MobileFloorMenu
-            floor={selectedFloor}
-            canMoveUp={selectedIndex > 0}
-            canMoveDown={selectedIndex >= 0 && selectedIndex < floors.length - 1}
-            onEditFloor={() => selectedFloor && openEditFloor(selectedFloor)}
-            onMoveUp={() => selectedFloor && void moveFloor(selectedFloor.id, "up")}
-            onMoveDown={() => selectedFloor && void moveFloor(selectedFloor.id, "down")}
-            onArchiveFloor={() => selectedFloor && setArchiveFloorTarget(selectedFloor)}
-          />
+      description={
+        summary ? (
+          <span data-testid="layout-summary" className="tabular-nums">
+            {summary}
+          </span>
+        ) : (
+          "Floors and rooms in your building."
         )
       }
+      back={{ href: "/more" }}
+      primaryAction={addFloorDesktop}
+      mobileSubtitle={mobileSummary ?? undefined}
+      mobileActions={addFloorMobile}
     >
-      {summary ? (
-        <p
-          className="text-muted-foreground -mt-2 mb-4 text-sm md:-mt-4"
-          data-testid="layout-summary"
-        >
-          {summary}
-        </p>
-      ) : null}
-
       {floors.length === 0 ? (
         <EmptyState
           icon={Buildings}
@@ -201,29 +189,19 @@ export function LayoutManagerScreen({ floors, roomsByFloor }: LayoutManagerScree
           }
         />
       ) : (
-        <>
-          <FloorListDesktop
-            floors={floors}
-            roomsByFloor={roomsByFloor}
-            onAddRoom={openCreateRoom}
-            onBulkAdd={setBulkFloor}
-            onEditFloor={openEditFloor}
-            onMoveFloor={(id, direction) => void moveFloor(id, direction)}
-            onArchiveFloor={setArchiveFloorTarget}
-            onEditRoom={openEditRoom}
-            onMaintenanceRoom={openMaintenance}
-            onArchiveRoom={setArchiveRoomTarget}
-          />
-          <FloorSwitcherMobile
-            floors={floors}
-            roomsByFloor={roomsByFloor}
-            selectedFloorId={selectedFloor?.id ?? null}
-            onSelectFloor={setSelectedFloorId}
-            onAddRoom={openCreateRoom}
-            onBulkAdd={setBulkFloor}
-            onOpenRoomSheet={setSheetRoom}
-          />
-        </>
+        <FloorAccordion
+          floors={floors}
+          roomsByFloor={roomsByFloor}
+          onAddRoom={openCreateRoom}
+          onBulkAdd={setBulkFloor}
+          onEditFloor={openEditFloor}
+          onMoveFloor={(id, direction) => void moveFloor(id, direction)}
+          onArchiveFloor={setArchiveFloorTarget}
+          onEditRoom={openEditRoom}
+          onMaintenanceRoom={openMaintenance}
+          onArchiveRoom={setArchiveRoomTarget}
+          onOpenRoomSheet={setSheetRoom}
+        />
       )}
 
       <FloorFormDialog
@@ -240,6 +218,7 @@ export function LayoutManagerScreen({ floors, roomsByFloor }: LayoutManagerScree
         floors={floors}
         defaultFloorId={roomFloorId}
         room={editingRoom}
+        existingNumbers={existingNumbers}
       />
 
       <BulkRoomsDialog

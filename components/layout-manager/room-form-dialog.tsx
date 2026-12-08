@@ -58,6 +58,8 @@ type RoomFormDialogProps = {
   floors: FloorView[];
   defaultFloorId?: string;
   room?: RoomAdminRow | null;
+  /** Numbers of the rooms already in the layout, to catch duplicates before saving. */
+  existingNumbers?: string[];
 };
 
 export function RoomFormDialog({
@@ -67,6 +69,7 @@ export function RoomFormDialog({
   floors,
   defaultFloorId,
   room,
+  existingNumbers = [],
 }: RoomFormDialogProps) {
   const form = useForm<RoomFormValues>({
     resolver: zodResolver(roomFormSchema),
@@ -113,27 +116,50 @@ export function RoomFormDialog({
 
   const pending = create.isPending || update.isPending;
 
+  function duplicateMessage(number: string): string | null {
+    const wanted = number.trim().toUpperCase();
+    if (mode === "edit" && room && room.number.toUpperCase() === wanted) return null;
+    return existingNumbers.some((n) => n.trim().toUpperCase() === wanted)
+      ? `Room ${wanted} already exists.`
+      : null;
+  }
+
+  function showServerConflict(result: { ok: boolean; error?: string }) {
+    if (!result.ok && result.error && /already exists/i.test(result.error)) {
+      form.setError("number", { message: result.error });
+    }
+  }
+
   function onSubmit(values: RoomFormValues) {
+    const duplicate = duplicateMessage(values.number);
+    if (duplicate) {
+      form.setError("number", { message: duplicate }, { shouldFocus: true });
+      return;
+    }
     const amenities = parseAmenities(values.amenitiesText);
     if (mode === "create") {
-      void create.run({
+      void create
+        .run({
+          number: values.number,
+          floorId: values.floorId,
+          type: values.type,
+          capacity: values.capacity,
+          amenities,
+        })
+        .then(showServerConflict);
+      return;
+    }
+    if (!room) return;
+    void update
+      .run({
+        id: room.id,
         number: values.number,
         floorId: values.floorId,
         type: values.type,
         capacity: values.capacity,
         amenities,
-      });
-      return;
-    }
-    if (!room) return;
-    void update.run({
-      id: room.id,
-      number: values.number,
-      floorId: values.floorId,
-      type: values.type,
-      capacity: values.capacity,
-      amenities,
-    });
+      })
+      .then(showServerConflict);
   }
 
   return (
@@ -163,7 +189,18 @@ export function RoomFormDialog({
               <FormItem>
                 <FormLabel>Number</FormLabel>
                 <FormControl>
-                  <Input {...field} className="font-display" autoComplete="off" />
+                  <Input
+                    {...field}
+                    className="font-display"
+                    autoComplete="off"
+                    data-testid="room-number"
+                    onChange={(event) => {
+                      field.onChange(event);
+                      const duplicate = duplicateMessage(event.target.value);
+                      if (duplicate) form.setError("number", { message: duplicate });
+                      else if (form.formState.errors.number) form.clearErrors("number");
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

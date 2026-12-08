@@ -39,15 +39,50 @@ test.describe("layout manager desktop mutations", () => {
     await expect(page.locator("[data-testid^=room-row-40]")).toHaveCount(6);
   });
 
-  test("bulk preview flags existing rooms", async ({ page }, info) => {
+  // A range that overlaps existing rooms adds the free numbers and skips the rest (product decision, Dec 2026).
+  test("bulk add skips rooms that already exist", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
 
     await page.goto("/layout-manager");
     await visibleTestId(page, "bulk-add-1").click();
     await page.getByTestId("bulk-from").fill("109");
     await page.getByTestId("bulk-to").fill("112");
-    await expect(page.getByText("Already exists").first()).toBeVisible();
+    await expect(page.getByTestId("bulk-conflicts")).toContainText("Already exists: 109, 110");
+    await expect(page.getByTestId("bulk-preview")).toContainText("Will create 2 rooms: 111, 112");
+    await expect(page.getByTestId("bulk-rooms-submit")).toHaveText("Add 2 rooms");
+    await page.getByTestId("bulk-rooms-submit").click();
+    await expect(page.getByText("Added 2 rooms to First · skipped 109, 110")).toBeVisible();
+    await expect(visibleTestId(page, "room-row-111")).toBeVisible();
+    await expect(visibleTestId(page, "room-row-112")).toBeVisible();
+    await expect(page.locator('[data-testid="room-row-109"]')).toHaveCount(1);
+  });
+
+  test("bulk add is blocked when every number already exists", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+
+    await page.goto("/layout-manager");
+    await visibleTestId(page, "bulk-add-1").click();
+    await page.getByTestId("bulk-from").fill("101");
+    await page.getByTestId("bulk-to").fill("103");
+    await expect(page.getByTestId("bulk-preview")).toContainText(
+      "All of these rooms already exist.",
+    );
     await expect(page.getByTestId("bulk-rooms-submit")).toBeDisabled();
+  });
+
+  test("adding a single room with a taken number shows an inline error", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+
+    await page.goto("/layout-manager");
+    await visibleTestId(page, "floor-actions-1").click();
+    await page.getByTestId("add-room-1").click();
+    const dialog = page.getByRole("dialog", { name: "Add room" });
+    await dialog.getByTestId("room-number").fill("105");
+    await expect(dialog.getByText("Room 105 already exists.")).toBeVisible();
+    await page.getByTestId("room-form-submit").click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByTestId("room-number").fill("150");
+    await expect(dialog.getByText("Room 105 already exists.")).toHaveCount(0);
   });
 
   test("cannot archive floor with occupied room", async ({ page }, info) => {

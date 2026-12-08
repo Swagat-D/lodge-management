@@ -19,7 +19,8 @@ test.describe("M1 milestone demo", () => {
 
     const sidebar = page.getByTestId("app-sidebar");
     await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByText("Overview")).toBeVisible();
+    // Main pages are listed without group headings; Setup keeps its label (product decision, Dec 2026).
+    await expect(sidebar.getByTestId("nav-dashboard")).toBeVisible();
     await expect(sidebar.getByText("Setup")).toBeVisible();
   });
 

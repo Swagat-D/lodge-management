@@ -15,7 +15,13 @@ import {
 } from "@/lib/dto/rooms";
 import type { FloorOption, StayListItem, StayTimelineItem } from "@/lib/dto/stays";
 import { AppError } from "@/lib/errors";
-import { countStaysByTab, listStaysForRoom, searchStays } from "@/lib/services/stays";
+import {
+  countStaysByTab,
+  getStaySummary,
+  listStaysForRoom,
+  searchStays,
+  type StaySummary,
+} from "@/lib/services/stays";
 import { getSettings } from "@/lib/services/settings";
 import { staySearchSchema, type StaySearchInput } from "@/lib/validation/stays";
 import { toId } from "@/lib/db/serialize";
@@ -32,6 +38,10 @@ export type StaysPageData = {
   timezone: string;
   floors: FloorOption[];
   query: StaySearchInput;
+  summary: StaySummary;
+  canCheckOut: boolean;
+  checkoutTime: string;
+  generatedAt: string;
 };
 
 export type RoomPageData =
@@ -73,18 +83,23 @@ function parseSearchParams(raw: Record<string, string | string[] | undefined>): 
 export async function getStaysPage(
   searchParams: Record<string, string | string[] | undefined>,
 ): Promise<StaysPageData> {
-  await requirePagePermission("guest:read");
+  const user = await requirePagePermission("guest:read");
   const query = parseSearchParams(searchParams);
   const settings = await getSettings();
   await connectDB();
 
-  const [result, counts, floors] = await Promise.all([
+  const [result, counts, floors, summary] = await Promise.all([
     searchStays(query, settings.timezone),
     countStaysByTab(),
     Floor.find({ isArchived: false }).sort({ level: 1 }).select("name level").lean().exec(),
+    getStaySummary(settings.timezone),
   ]);
 
   return {
+    canCheckOut: can(user.role, "stay:write"),
+    summary,
+    checkoutTime: settings.checkoutTime,
+    generatedAt: new Date().toISOString(),
     items: result.items,
     total: result.total,
     page: result.page,

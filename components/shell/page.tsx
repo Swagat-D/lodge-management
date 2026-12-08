@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 type PageProps = {
   title: string;
   description?: ReactNode;
-  back?: { href: string; label?: string };
+  /** Back chip. Always on phones; on desktop only with `desktop: true` (pages not in the sidebar). */
+  back?: { href: string; label?: string; desktop?: boolean };
   belowTitle?: ReactNode;
   primaryAction?: ReactNode;
   /** Phone header: title override (defaults to `title`). */
@@ -56,6 +57,7 @@ export function Page({
             description={description}
             belowTitle={belowTitle}
             actions={primaryAction}
+            back={back?.desktop ? back : undefined}
           />
         </div>
         {belowTitle ? <div className="md:hidden">{belowTitle}</div> : null}
