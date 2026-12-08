@@ -16,7 +16,7 @@ export function DashboardHome({ data }: DashboardHomeProps) {
 
   if (isStaff && roomCount === 0) {
     return (
-      <Page title="Dashboard" largeTitle lodgeName={settings.lodgeName}>
+      <Page title="Dashboard" mobileTitle={settings.lodgeName}>
         <p className="text-muted-foreground text-sm md:text-base">
           Your lodge isn&apos;t set up yet. Ask an admin to add rooms.
         </p>
@@ -26,14 +26,14 @@ export function DashboardHome({ data }: DashboardHomeProps) {
 
   if (canManageSetup && roomCount === 0) {
     return (
-      <Page title="Dashboard" largeTitle lodgeName={settings.lodgeName}>
+      <Page title="Dashboard" mobileTitle={settings.lodgeName}>
         <SetupChecklist setup={setup} roomCount={roomCount} />
       </Page>
     );
   }
 
   return (
-    <Page title="Dashboard" largeTitle lodgeName={settings.lodgeName}>
+    <Page title="Dashboard" mobileTitle={settings.lodgeName}>
       {canManageSetup ? <SetupChecklist setup={setup} roomCount={roomCount} /> : null}
     </Page>
   );

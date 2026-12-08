@@ -28,10 +28,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#14151d" },
-  ],
+  // Light by default regardless of the phone's OS theme; ThemeColorSync updates it when the user picks dark.
+  themeColor: "#faf8f3",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

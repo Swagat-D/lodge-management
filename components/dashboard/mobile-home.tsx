@@ -16,7 +16,7 @@ import { RestrictedPill } from "@/components/dashboard/restricted-pill";
 import { TodayPanel } from "@/components/dashboard/today-panel";
 import { EmptyState } from "@/components/common/empty-state";
 import { RoomSheet, type RoomSheetRoom } from "@/components/rooms/room-sheet";
-import { LodgeSeal } from "@/components/shell/lodge-seal";
+import { headerPill } from "@/components/shell/header-chip";
 import { ListCard } from "@/components/shell/list-card";
 import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
@@ -109,56 +109,51 @@ export function MobileHome({ data, checkoutTime, canCheckIn }: MobileHomeProps) 
   return (
     <Page
       title="Home"
-      mobileHeader={
-        <div className="space-y-2.5 px-4 pt-2 pb-1">
-          <div className="flex items-center gap-2.5">
-            <LodgeSeal name={data.lodgeName} className="size-9" />
-            <div className="min-w-0 flex-1">
-              <h1 className="font-display truncate text-[1.1875rem] leading-tight font-semibold tracking-tight">
-                {data.lodgeName}
-              </h1>
-              <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                {dateLabel}
-                <span aria-hidden>·</span>
-                <span className="text-brand inline-flex items-center gap-1 font-semibold">
-                  <span
-                    className="bg-brand size-1.5 rounded-full motion-safe:animate-pulse"
-                    aria-hidden
-                  />
-                  Live
-                </span>
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label={`${label}. Refresh`}
-              data-testid="last-updated"
-              disabled={refreshing}
-              onClick={() => {
-                setRefreshing(true);
-                router.refresh();
-                window.setTimeout(() => setRefreshing(false), 600);
-              }}
-              className="border-border bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium outline-none focus-visible:ring-3 disabled:opacity-70"
-            >
-              {shortLabel(label)}
-              <ArrowClockwise
-                className={cn("size-4", refreshing && "motion-safe:animate-spin")}
-                weight="bold"
-                aria-hidden
-              />
-            </button>
-          </div>
-          <button
-            type="button"
-            data-testid="mobile-search"
-            onClick={() => setSearchOpen(true)}
-            className="border-border bg-card text-muted-foreground focus-visible:ring-ring/50 flex h-11 w-full items-center gap-2.5 rounded-xl border px-3.5 text-left text-sm outline-none focus-visible:ring-3"
-          >
-            <MagnifyingGlass className="size-[1.125rem]" weight="regular" aria-hidden />
-            {q ? <span className="text-foreground truncate">{q}</span> : "Search room or guest"}
-          </button>
-        </div>
+      mobileTitle={data.lodgeName}
+      mobileSubtitle={
+        <>
+          {dateLabel}
+          <span aria-hidden>·</span>
+          <span className="text-brand inline-flex items-center gap-1 font-semibold">
+            <span
+              className="bg-brand size-1.5 rounded-full motion-safe:animate-pulse"
+              aria-hidden
+            />
+            Live
+          </span>
+        </>
+      }
+      mobileActions={
+        <button
+          type="button"
+          aria-label={`${label}. Refresh`}
+          data-testid="last-updated"
+          disabled={refreshing}
+          onClick={() => {
+            setRefreshing(true);
+            router.refresh();
+            window.setTimeout(() => setRefreshing(false), 600);
+          }}
+          className={headerPill()}
+        >
+          {shortLabel(label)}
+          <ArrowClockwise
+            className={cn("size-4", refreshing && "motion-safe:animate-spin")}
+            weight="bold"
+            aria-hidden
+          />
+        </button>
+      }
+      mobileBelow={
+        <button
+          type="button"
+          data-testid="mobile-search"
+          onClick={() => setSearchOpen(true)}
+          className="border-border bg-card text-muted-foreground focus-visible:ring-ring/50 flex h-11 w-full items-center gap-2.5 rounded-xl border px-3.5 text-left text-sm outline-none focus-visible:ring-3"
+        >
+          <MagnifyingGlass className="size-[1.125rem]" weight="regular" aria-hidden />
+          {q ? <span className="text-foreground truncate">{q}</span> : "Search room or guest"}
+        </button>
       }
     >
       <div className="space-y-3">

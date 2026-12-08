@@ -7,14 +7,17 @@ import { cn } from "@/lib/utils";
 type PageProps = {
   title: string;
   description?: ReactNode;
-  largeTitle?: boolean;
-  lodgeName?: string;
   back?: { href: string; label?: string };
   belowTitle?: ReactNode;
   primaryAction?: ReactNode;
+  /** Phone header: title override (defaults to `title`). */
+  mobileTitle?: string;
+  /** Phone header: second line (defaults to the lodge name). */
+  mobileSubtitle?: ReactNode;
+  /** Phone header: round chips on the right. */
   mobileActions?: ReactNode;
-  /** Phone-only header that replaces the standard app bar. */
-  mobileHeader?: ReactNode;
+  /** Phone header: extra sticky row under the title. */
+  mobileBelow?: ReactNode;
   mobilePrimaryAction?: ReactNode;
   toolbar?: ReactNode;
   children: ReactNode;
@@ -24,13 +27,13 @@ type PageProps = {
 export function Page({
   title,
   description,
-  largeTitle = false,
-  lodgeName,
   back,
   belowTitle,
   primaryAction,
+  mobileTitle,
+  mobileSubtitle,
   mobileActions,
-  mobileHeader,
+  mobileBelow,
   mobilePrimaryAction,
   toolbar,
   children,
@@ -39,13 +42,12 @@ export function Page({
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
       <AppHeader
-        title={title}
-        largeTitle={largeTitle}
-        lodgeName={lodgeName}
+        title={mobileTitle ?? title}
+        pageName={title}
+        subtitle={mobileSubtitle}
         back={back}
         actions={mobileActions}
-        belowTitle={belowTitle}
-        custom={mobileHeader}
+        below={mobileBelow}
       />
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
         <div className="hidden md:block">
@@ -56,6 +58,7 @@ export function Page({
             actions={primaryAction}
           />
         </div>
+        {belowTitle ? <div className="md:hidden">{belowTitle}</div> : null}
         {toolbar}
         <div>{children}</div>
       </div>

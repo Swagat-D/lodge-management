@@ -6,11 +6,11 @@ import { useState } from "react";
 import type { FloorOption, StayListItem } from "@/lib/dto/stays";
 import type { StaySearchInput } from "@/lib/validation/stays";
 import { EmptyState } from "@/components/common/empty-state";
+import { headerChip } from "@/components/shell/header-chip";
 import { Page } from "@/components/shell/page";
 import { StaysPagination } from "@/components/stays/pagination";
 import { StaysFilters, buildStaysHref } from "@/components/stays/stays-filters";
 import { StaysTable } from "@/components/stays/stays-table";
-import { Button } from "@/components/ui/button";
 
 export type StaysScreenData = {
   items: StayListItem[];
@@ -36,19 +36,16 @@ export function StaysScreen({ data }: { data: StaysScreenData }) {
     <Page
       title="Stays"
       description="Everyone currently in-house and past stays."
-      largeTitle
       mobileActions={
-        <Button
+        <button
           type="button"
-          size="icon"
-          variant="ghost"
-          className="size-11"
+          className={headerChip()}
           aria-label="Search stays"
           data-testid="stays-search-toggle"
           onClick={() => setMobileSearchOpen((value) => !value)}
         >
           <MagnifyingGlass className="size-5" />
-        </Button>
+        </button>
       }
       toolbar={
         <StaysFilters

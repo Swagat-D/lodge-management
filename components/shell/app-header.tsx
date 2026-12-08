@@ -4,30 +4,30 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CaretLeft } from "@phosphor-icons/react";
 import { useScrolled } from "@/hooks/use-scrolled";
-import { buttonVariants } from "@/components/ui/button";
+import { headerChip } from "@/components/shell/header-chip";
+import { useLodgeName } from "@/components/shell/lodge-context";
+import { LodgeSeal } from "@/components/shell/lodge-seal";
 import { cn } from "@/lib/utils";
 
 type AppHeaderProps = {
   title: string;
-  largeTitle?: boolean;
-  lodgeName?: string;
+  /** Page name announced to screen readers when the visible title is something else (e.g. the lodge name on Home). */
+  pageName?: string;
+  /** Second line under the title. Defaults to the lodge name. */
+  subtitle?: ReactNode;
   back?: { href: string; label?: string };
   actions?: ReactNode;
-  belowTitle?: ReactNode;
-  /** Replaces the standard bar entirely (phone dashboard's search-first header). */
-  custom?: ReactNode;
+  /** Extra sticky row under the title (e.g. the dashboard search field). */
+  below?: ReactNode;
 };
 
-export function AppHeader({
-  title,
-  largeTitle = false,
-  lodgeName,
-  back,
-  actions,
-  belowTitle,
-  custom,
-}: AppHeaderProps) {
+/**
+ * The one phone header used on every app screen: seal (or back chip), title in the
+ * display face, a quiet second line, and round chips for actions.
+ */
+export function AppHeader({ title, pageName, subtitle, back, actions, below }: AppHeaderProps) {
   const scrolled = useScrolled(8);
+  const lodgeName = useLodgeName();
   const ref = useRef<HTMLElement>(null);
 
   // Publish the header's height so sticky bars below it (e.g. the floor switcher) sit flush.
@@ -43,62 +43,42 @@ export function AppHeader({
       observer.disconnect();
       root.style.removeProperty("--app-header-h");
     };
-  }, [custom]);
+  }, []);
 
-  if (custom) {
-    return (
-      <header
-        ref={ref}
-        data-testid="app-header"
-        className={cn(
-          "bg-paper sticky top-0 z-30 md:hidden",
-          "pt-safe",
-          scrolled && "border-border border-b",
-        )}
-      >
-        {custom}
-      </header>
-    );
-  }
+  const second = subtitle ?? lodgeName;
 
   return (
     <header
       ref={ref}
       data-testid="app-header"
       className={cn(
-        "bg-paper sticky top-0 z-30 md:hidden",
-        "pt-safe",
+        "bg-paper sticky top-0 z-30 space-y-2.5 px-4 pb-3 md:hidden",
+        "pt-[calc(env(safe-area-inset-top)+0.875rem)]",
         scrolled && "border-border border-b",
       )}
     >
-      <div className="flex h-14 items-center gap-1 px-2">
+      <div className="flex items-center gap-2.5">
         {back ? (
-          <Link
-            href={back.href}
-            aria-label={back.label ?? "Back"}
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "shrink-0")}
-          >
-            <CaretLeft className="size-5" weight="regular" />
+          <Link href={back.href} aria-label={back.label ?? "Back"} className={headerChip()}>
+            <CaretLeft className="size-5" weight="bold" />
           </Link>
-        ) : (
-          <div className="w-2 shrink-0" />
-        )}
-        {!largeTitle ? (
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">{title}</h1>
-        ) : (
-          <div className="flex-1" />
-        )}
-        <div className="flex shrink-0 items-center gap-1">{actions}</div>
-      </div>
-      {largeTitle ? (
-        <div className="px-4 pb-3">
-          {lodgeName ? (
-            <p className="text-muted-foreground mb-1 text-xs font-medium">{lodgeName}</p>
+        ) : lodgeName ? (
+          <LodgeSeal name={lodgeName} className="size-9" />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display truncate text-[1.1875rem] leading-tight font-semibold tracking-tight">
+            {pageName && pageName !== title ? <span className="sr-only">{pageName}: </span> : null}
+            {title}
+          </h1>
+          {second ? (
+            <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 truncate text-xs">
+              {second}
+            </div>
           ) : null}
-          <h1 className="text-[2rem] leading-none font-semibold tracking-tight">{title}</h1>
-          {belowTitle ? <div className="mt-2">{belowTitle}</div> : null}
         </div>
-      ) : null}
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      </div>
+      {below}
     </header>
   );
 }

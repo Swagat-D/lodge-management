@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { logoutAction } from "@/lib/actions/auth";
 import { requireUser } from "@/lib/auth/guards";
-import { getSettings } from "@/lib/services/settings";
 import { navForRole } from "@/components/shell/nav-config";
 import { Page } from "@/components/shell/page";
 import { ListCard, ListGroup } from "@/components/shell/list-card";
@@ -28,11 +27,10 @@ function initials(name: string) {
 
 async function MoreContent() {
   const user = await requireUser();
-  const settings = await getSettings();
   const { moreItems } = navForRole(user.role);
 
   return (
-    <Page title="More" lodgeName={settings.lodgeName}>
+    <Page title="More">
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <ListCard
           title={user.name}

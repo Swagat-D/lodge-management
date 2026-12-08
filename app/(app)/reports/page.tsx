@@ -15,7 +15,7 @@ async function ReportsContent() {
   const canSeeStays = can(user.role, "guest:read");
 
   return (
-    <Page title="Reports" description="Occupancy and stay history over time." largeTitle>
+    <Page title="Reports" description="Occupancy and stay history over time.">
       <div className="bg-card relative max-w-3xl overflow-hidden rounded-xl border">
         <div aria-hidden className="border-b px-5 pt-14 pb-4">
           <div className="flex h-36 items-end gap-1.5 sm:gap-2">

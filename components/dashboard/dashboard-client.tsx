@@ -190,8 +190,6 @@ function DashboardClientInner({ data, checkoutTime, canCheckIn = false }: Dashbo
     <Page
       title="Dashboard"
       description={description}
-      largeTitle
-      lodgeName={data.lodgeName}
       belowTitle={data.mode === "restricted" ? <RestrictedPill /> : undefined}
       primaryAction={checkInButton}
     >

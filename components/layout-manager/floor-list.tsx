@@ -7,7 +7,7 @@ import { capacityLabel, roomTypeLabel } from "@/components/layout-manager/layout
 import { RoomServiceStatus } from "@/components/layout-manager/room-service-status";
 import { ListCard } from "@/components/shell/list-card";
 import { Accordion } from "@/components/ui/accordion";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { segmentItem, segmentTrack } from "@/components/shell/segmented";
-import { cn } from "@/lib/utils";
+import { headerChip } from "@/components/shell/header-chip";
 
 type FloorListProps = {
   floors: FloorView[];
@@ -192,7 +192,7 @@ export function MobileFloorMenu({
       <DropdownMenuTrigger
         aria-label={`Actions for ${floor.name}`}
         data-testid={`floor-actions-${floor.level}`}
-        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "min-h-11 min-w-11")}
+        className={headerChip()}
       >
         <DotsThreeOutline className="size-5" weight="regular" />
       </DropdownMenuTrigger>

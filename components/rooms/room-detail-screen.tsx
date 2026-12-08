@@ -122,6 +122,7 @@ export function RoomDetailScreen({ data }: { data: RoomDetailScreenData }) {
     <Page
       title={`Room ${room.number}`}
       description={description}
+      mobileSubtitle={description}
       back={{ href: "/dashboard", label: "Back to dashboard" }}
       mobilePrimaryAction={primaryAction}
       primaryAction={<div className="hidden md:block">{primaryAction}</div>}
