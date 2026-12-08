@@ -4,7 +4,7 @@ Do the **first unchecked** sprint only. After `npm run verify` passes (and the U
 At the end of a milestone, also do the milestone demo (00-README step 11) and tick the milestone.
 
 ## M0 — Foundation · `sprints/M0-foundation/`
-- [ ] 0.1 Tooling & test infrastructure — `0.1-tooling.md`
+- [x] 0.1 Tooling & test infrastructure — `0.1-tooling.md`
 - [ ] 0.2 Design system & UI primitives — `0.2-design-system.md`
 - [x] 0.3 AI docs & rules — `0.3-ai-docs.md` (done during planning)
 - [ ] **Milestone M0 demo**
@@ -58,3 +58,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 
 ## Notes
 <!-- One line per sprint: "1.1: <note>". Use "BLOCKED: ..." if stuck. UI sprints add "UI-QA: passed (n fixes)". -->
+- 0.1: Bumped `@types/node` to ^24 for Vitest 5 peer; fixed mongo URI db-name insert for replica-set URIs (host was being stripped).

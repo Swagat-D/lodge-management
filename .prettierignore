@@ -1,0 +1,11 @@
+.next
+node_modules
+package-lock.json
+docs
+*.md
+coverage
+playwright-report
+test-results
+e2e/__screenshots__
+e2e/.auth
+next-env.d.ts
