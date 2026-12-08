@@ -33,7 +33,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] 4.1 Dashboard data — `4.1-dashboard-data.md`
 - [x] 4.2 Dashboard (web mode) — `4.2-dashboard-web.md`
 - [x] 4.3 Dashboard (app mode) & Today panel — `4.3-dashboard-app-and-today.md`
-- [ ] **Milestone M4 demo**
+- [x] **Milestone M4 demo**
 
 ## M5 — Sharing · `sprints/M5-sharing/`
 - [ ] 5.1 Staff restricted view & PII leak tests — `5.1-staff-view-and-pii.md`
@@ -79,3 +79,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 4.1: getDashboard ≤4 queries; restricted stays aggregate guestCount only; temp board now uses getDashboardForViewer.
 - 4.2: Web dashboard KPIs/toolbar/grid+list/⌘K/auto-refresh; filter state in local+URL; removed RoomGridInteractive. UI-QA: passed (3 fixes: tap targets, kbd contrast, URL race).
 - 4.3: Today counts/rows + mobile home (chips, floor segments, tiles, FAB picker); web and app trees are exclusive after mount. Sidebar stays mounted when the breakpoint resolves so the page is not duplicated. UI-QA: passed (3 fixes: tile fit, dark column contrast, guest name scoped to sheet).
+- M4 demo: e2e/milestones/m4.spec.ts covers desktop KPIs/Occupied/vikram+Today 103 checkout ≤3, mobile chips/Today/≥6 tiles+FAB→105 ≤3 taps, staff counts-only.
