@@ -2,6 +2,22 @@
 
 Use **Agent mode**. Start a **new chat for every sprint**, so the context stays clean and small models stay focused.
 
+## Quick start: the short prompt (paste this every time)
+The full instructions below live in this file, and `.cursor/rules/project.mdc` is always loaded, so each new chat only needs:
+
+```
+Follow Prompt A in docs/ai/CURSOR_PROMPT.md exactly: do the next unchecked sprint in docs/ai/PROGRESS.md, verify, commit on main.
+```
+
+## Autopilot: a whole milestone in one chat (optional)
+This is fewer pastes but less reliable: the context fills up and smaller models drift. Use it only with a strong model.
+
+```
+Follow Prompt A in docs/ai/CURSOR_PROMPT.md, then repeat it for each following sprint until the current milestone
+(including its "Milestone demo") is ticked in docs/ai/PROGRESS.md. Before each sprint, re-read docs/ai/01-RULES.md and the
+sprint file from disk; don't rely on memory. Commit after every sprint, on main. Stop at the end of the milestone, or immediately on BLOCKED.
+```
+
 ---
 
 ## Prompt A: run the next sprint (use this every time)
@@ -44,7 +60,7 @@ STEP 4 — Finish
 - Confirm every item in the sprint's "Acceptance checklist" is true.
 - In docs/ai/PROGRESS.md, tick the sprint and add one note line
   (plus "UI-QA: passed (n fixes)" for UI sprints).
-- Commit with: git add -A && git commit -m "feat(<sprint id>): <sprint title>"
+- Commit on main (never create or switch branches): git add -A && git commit -m "feat(<sprint id>): <sprint title>"
   The commit message must contain ONLY that line (and an optional body). Do NOT add "Co-authored-by" or any other trailer.
 - Reply with: the sprint done, files changed, test counts, any deviations from the spec, and what is next.
 

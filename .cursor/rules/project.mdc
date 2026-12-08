@@ -20,4 +20,4 @@ Must-know summary (the full rules are in `docs/ai/01-RULES.md`; read it every sp
 5. Layering: UI → `lib/queries` / `lib/actions` → `lib/services` → `lib/db/models`. Services never import `next/*`. Every action starts with `requirePermission(...)`.
 6. **PII rule:** STAFF and public share viewers must never receive guest data. Remove it on the server via the restricted DTOs. The service worker (`public/sw.js`) caches only static assets and `/offline`, never HTML, RSC or API responses.
 7. Done means `npm run verify` exits 0. Never skip, delete or weaken tests, and never add `eslint-disable`.
-8. When finished: tick PROGRESS.md, add a note, and commit `feat(Mx.y): <title>`. No `Co-authored-by` trailers, and no `--no-verify`.
+8. When finished: tick PROGRESS.md, add a note, and commit on `main` (never create branches) as `feat(Mx.y): <title>`. No `Co-authored-by` trailers, and no `--no-verify`.

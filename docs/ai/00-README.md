@@ -25,7 +25,7 @@ You are an AI coding agent building this project **one sprint at a time**. A hum
 7. For UI sprints: run the `05-UI-QA.md` checklist. Open the screenshots in `e2e/__screenshots__/` (390px app mode, 768px, 1440px web mode, light and dark) and fix everything that fails. The phone view must look and behave like a native app, not a shrunken website.
 8. Go through the sprint's **Acceptance checklist**. Every item must be true.
 9. In `PROGRESS.md`, tick the sprint (`- [x]`) and add one line of notes: anything surprising or any deviation from the spec, with the reason.
-10. Commit: `git add -A && git commit -m "feat(Mx.y): <sprint title>"`. The message is **only** the conventional-commit line plus an optional body. **Never add `Co-authored-by:` or any other trailer.** The `.githooks/commit-msg` hook strips Cursor trailers anyway; do not bypass it with `--no-verify`.
+10. Commit **on `main`** (never create branches): `git add -A && git commit -m "feat(Mx.y): <sprint title>"`. The message is **only** the conventional-commit line plus an optional body. **Never add `Co-authored-by:` or any other trailer.** The `.githooks/commit-msg` hook strips Cursor trailers anyway; do not bypass it with `--no-verify`.
 11. **If this was the last sprint of a milestone:** turn the milestone README's "Demo script" into `e2e/milestones/m<n>.spec.ts`, run `npm run verify`, tick the milestone line in PROGRESS.md, and commit `test(M<n>): milestone demo`.
 
 ## If you are stuck
