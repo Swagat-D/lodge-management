@@ -25,8 +25,13 @@ test.describe("auth", () => {
     await page.getByLabel("Password").fill(SEED_PASSWORD);
     await page.getByTestId("login-submit").click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByText("Asha Admin")).toBeVisible();
+    await expect(page.getByText("Signed in as Asha Admin")).toBeVisible();
 
+    if (test.info().project.name === "mobile") {
+      await page.getByTestId("bottom-tab-more").tap();
+    } else {
+      await page.goto("/more");
+    }
     await page.getByTestId("logout-button").click();
     await expect(page).toHaveURL(/\/login/);
 

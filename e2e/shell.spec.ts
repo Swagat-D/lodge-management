@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+import { AUTH } from "./helpers/login";
+import { runUiQa } from "./helpers/ui-qa";
+import { snap } from "./helpers/snap";
+
+test.describe("shell web", () => {
+  test.use({ storageState: AUTH.admin });
+
+  test("web mode shows sidebar and topbar, no tab bar", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/dashboard");
+    await expect(page.getByTestId("app-sidebar")).toBeVisible();
+    await expect(page.getByTestId("topbar")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-bar")).toHaveCount(0);
+    await runUiQa(page);
+    await snap(page, "shell-web");
+  });
+
+  test("dark mode shell", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/dashboard");
+    await page.evaluate(() => document.documentElement.classList.add("dark"));
+    await snap(page, "shell-web-dark");
+  });
+});
+
+test.describe("shell tablet", () => {
+  test.use({ storageState: AUTH.admin });
+
+  test("tablet shows icon sidebar", async ({ page }, info) => {
+    test.skip(info.project.name !== "tablet", "tablet only");
+    await page.goto("/dashboard");
+    await expect(page.getByTestId("app-sidebar")).toBeVisible();
+    await snap(page, "shell-tablet");
+  });
+});
+
+test.describe("shell app admin", () => {
+  test.use({ storageState: AUTH.admin });
+
+  test("app mode shows header, tab bar and FAB, no sidebar", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "mobile only");
+    await page.goto("/dashboard");
+    await expect(page.getByTestId("app-header")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-home")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-stays")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-reports")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-more")).toBeVisible();
+    await expect(page.getByTestId("fab-check-in")).toBeVisible();
+    await expect(page.getByTestId("app-sidebar")).toHaveCount(0);
+    await runUiQa(page);
+    await snap(page, "shell-app");
+  });
+
+  test("More page lists account and log out works", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "mobile only");
+    await page.goto("/dashboard");
+    await page.getByTestId("bottom-tab-more").tap();
+    await expect(page.getByText("Asha Admin")).toBeVisible();
+    await page.getByTestId("logout-button").tap();
+    await expect(page).toHaveURL(/\/login/);
+  });
+});
+
+test.describe("shell app staff", () => {
+  test.use({ storageState: AUTH.staff });
+
+  test("staff tab bar has 3 tabs and no FAB", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "mobile only");
+    await page.goto("/dashboard");
+    await expect(page.getByTestId("bottom-tab-home")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-reports")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-more")).toBeVisible();
+    await expect(page.getByTestId("bottom-tab-stays")).toHaveCount(0);
+    await expect(page.getByTestId("fab-check-in")).toHaveCount(0);
+  });
+});

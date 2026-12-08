@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated shadcn UI (only allowed lint relaxation — Sprint 0.2):
     "components/ui/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 
