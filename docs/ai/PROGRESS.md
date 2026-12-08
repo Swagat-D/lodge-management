@@ -10,7 +10,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] **Milestone M0 demo**
 
 ## M1 — Auth & app shell · `sprints/M1-auth-and-shell/`
-- [ ] 1.1 Database connection & models — `1.1-db-models.md`
+- [x] 1.1 Database connection & models — `1.1-db-models.md`
 - [ ] 1.2 Auth core, login, proxy, seed — `1.2-auth-core.md`
 - [ ] 1.3 Responsive app shell (web + mobile app) — `1.3-responsive-app-shell.md`
 - [ ] 1.4 User management — `1.4-user-management.md`
@@ -61,3 +61,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 0.1: Bumped `@types/node` to ^24 for Vitest 5 peer; fixed mongo URI db-name insert for replica-set URIs (host was being stripped).
 - 0.2: shadcn v4 defaults to base-nova (not new-york); registry `form` is empty so added RHF `form.tsx` + `field`; dark primary uses light indigo + dark label for AA. UI-QA: passed (3 fixes).
 - M0 demo: e2e/milestones/m0.spec.ts covers desktop badges/cards, dark+axe, mobile drawer (project-scoped skips).
+- 1.1: Cached connectDB + 8 models with one_active_stay_per_room partial unique index; Model.init() in setup-db.

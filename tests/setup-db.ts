@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { afterAll, afterEach, beforeAll, inject } from "vitest";
-
-// M1.1: import "@/lib/db/models" and await all Model.init() here
+import * as models from "@/lib/db/models";
 
 function withDbName(uri: string, dbName: string): string {
   const [base, query] = uri.split("?");
@@ -19,6 +18,7 @@ beforeAll(async () => {
   const uri = withDbName(mongoUri, dbName);
   process.env.MONGODB_URI = uri;
   await mongoose.connect(uri);
+  await Promise.all(Object.values(models).map((m) => m.init()));
 });
 
 afterEach(async () => {
