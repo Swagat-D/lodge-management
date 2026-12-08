@@ -1,11 +1,5 @@
-import { TZDate } from "@date-fns/tz";
 import { eachDayOfInterval, format } from "date-fns";
-import type {
-  DayRow,
-  FloorBreakdown,
-  OccupancyReport,
-  RoomBreakdown,
-} from "@/lib/dto/reports";
+import type { DayRow, FloorBreakdown, OccupancyReport, RoomBreakdown } from "@/lib/dto/reports";
 import { addDaysYmd, calendarDateInTz, parseYmd, todayYmd } from "@/lib/reports/ranges";
 import type { StayStatus } from "@/lib/types";
 
@@ -50,18 +44,13 @@ export function nightsOfStay(
   }
 
   const start = parseYmd(checkInDate, tz);
-  const endExclusive = parseYmd(checkOutDate, tz);
-  if (endExclusive.getTime() <= start.getTime()) {
+  const lastNight = addDaysYmd(checkOutDate, -1, tz);
+  if (lastNight < checkInDate) {
     return [checkInDate];
   }
 
-  // eachDayOfInterval is inclusive on both ends; use day before checkOut
-  const endInclusive = new TZDate(endExclusive.getTime() - 86_400_000, tz);
-  if (endInclusive.getTime() < start.getTime()) {
-    return [checkInDate];
-  }
-
-  return eachDayOfInterval({ start, end: endInclusive }).map((d) => format(d, "yyyy-MM-dd"));
+  const end = parseYmd(lastNight, tz);
+  return eachDayOfInterval({ start, end }).map((d) => format(d, "yyyy-MM-dd"));
 }
 
 export function computeOccupancy(input: {
@@ -117,8 +106,7 @@ export function computeOccupancy(input: {
     // Sum guests per stay once per day (one hit per stay-room night)
     const guestCount = hits.reduce((sum, hit) => sum + hit.guestCount, 0);
     const availableRooms = Math.max(0, totalRooms - occupiedRooms);
-    const occupancyPct =
-      totalRooms === 0 ? 0 : round1((occupiedRooms / totalRooms) * 100);
+    const occupancyPct = totalRooms === 0 ? 0 : round1((occupiedRooms / totalRooms) * 100);
     return { date, occupiedRooms, availableRooms, guestCount, occupancyPct };
   });
 
@@ -126,9 +114,7 @@ export function computeOccupancy(input: {
   const guestNights = days.reduce((sum, day) => sum + day.guestCount, 0);
   const dayCount = days.length;
   const avgOccupancyPct =
-    dayCount === 0 || totalRooms === 0
-      ? 0
-      : round1((roomNights / (dayCount * totalRooms)) * 100);
+    dayCount === 0 || totalRooms === 0 ? 0 : round1((roomNights / (dayCount * totalRooms)) * 100);
 
   let peakDay: string | null = null;
   let peakOcc = 0;
@@ -156,10 +142,8 @@ export function computeOccupancy(input: {
     checkedOutInWindow.length === 0
       ? 0
       : round1(
-          checkedOutInWindow.reduce(
-            (sum, stay) => sum + (totalNightsByStay.get(stay.id) ?? 0),
-            0,
-          ) / checkedOutInWindow.length,
+          checkedOutInWindow.reduce((sum, stay) => sum + (totalNightsByStay.get(stay.id) ?? 0), 0) /
+            checkedOutInWindow.length,
         );
 
   const nightsByRoom = new Map<string, number>();
