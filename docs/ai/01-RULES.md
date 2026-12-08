@@ -87,5 +87,6 @@ UI (app/, components/)  →  lib/queries/* (reads)  →  lib/services/*  →  li
 - Don't change files from earlier sprints unless the current sprint says so or `verify` requires it. If you change one, note it in PROGRESS.md.
 - Don't add new npm packages except those the sprint names. If one is truly needed, note why in PROGRESS.md.
 - Never commit `.env`, `.env.local` or secrets. `.env.example` holds placeholders only.
+- **CI is manual-only** (`.github/workflows/ci.yml` uses `workflow_dispatch`). Do **not** add `push` or `pull_request` triggers, and don't add other workflows. `npm run verify` run locally is the gate.
 - **Git: work and commit directly on `main`.** Never create, switch to, or push other branches.
 - Commit messages: `feat(Mx.y): <title>` (or `fix(...)` / `test(...)`) with an optional body and **no `Co-authored-by` trailers**. Never use `git commit --no-verify`, and never edit `.githooks/` or `core.hooksPath`.

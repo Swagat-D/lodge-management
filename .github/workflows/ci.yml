@@ -1,8 +1,10 @@
 name: CI
 
+# Manual-only: GitHub Actions is unavailable on this account (billing lock), so runs are NOT triggered on push/PR.
+# The real quality gate is `npm run verify`, run locally by the agent after every sprint.
+# To run CI by hand later: GitHub → Actions → CI → "Run workflow". To restore automatic runs, add `push:` back here.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   verify:
