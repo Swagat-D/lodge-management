@@ -16,9 +16,7 @@ test("design page renders all statuses", async ({ page }) => {
 test("dark mode works", async ({ page }) => {
   await page.goto("/design");
   await page.getByTestId("theme-toggle").click();
-  await page.getByRole("menuitem", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect(page.getByRole("menu")).toBeHidden();
   await expectNoA11yViolations(page);
   await snap(page, "design-dark");
 });

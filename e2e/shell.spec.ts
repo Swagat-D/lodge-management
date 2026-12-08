@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { AUTH } from "./helpers/login";
+import { AUTH, loginAs } from "./helpers/login";
+import { SEED_PASSWORD, SEED_USERS } from "@/lib/seed/data";
 import { runUiQa } from "./helpers/ui-qa";
 import { snap } from "./helpers/snap";
 
@@ -19,7 +20,8 @@ test.describe("shell web", () => {
   test("dark mode shell", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.goto("/dashboard");
-    await page.evaluate(() => document.documentElement.classList.add("dark"));
+    await page.getByTestId("theme-toggle").click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
     await snap(page, "shell-web-dark");
   });
 });
@@ -52,13 +54,24 @@ test.describe("shell app admin", () => {
     await snap(page, "shell-app");
   });
 
-  test("More page lists account and log out works", async ({ page }, info) => {
+  test("More page lists account and log out works", async ({ browser }, info) => {
     test.skip(info.project.name !== "mobile", "mobile only");
+    const context = await browser.newContext({ storageState: AUTH.admin });
+    const page = await context.newPage();
     await page.goto("/dashboard");
     await page.getByTestId("bottom-tab-more").tap();
     await expect(page.getByText("Asha Admin")).toBeVisible();
     await page.getByTestId("logout-button").tap();
     await expect(page).toHaveURL(/\/login/);
+    await context.close();
+
+    // Refresh shared admin storage after logout invalidated the session cookie.
+    const restore = await browser.newContext();
+    const restorePage = await restore.newPage();
+    const admin = SEED_USERS.find((u) => u.role === "ADMIN")!;
+    await loginAs(restorePage, admin.email, SEED_PASSWORD);
+    await restore.storageState({ path: AUTH.admin });
+    await restore.close();
   });
 });
 

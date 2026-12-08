@@ -1,19 +1,22 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { titleForPath } from "@/components/shell/nav-config";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 
 type TopbarProps = {
   name: string;
+  email?: string;
   role: Role;
   className?: string;
 };
 
-export function Topbar({ name, role, className }: TopbarProps) {
+export function Topbar({ name, email, role, className }: TopbarProps) {
   const pathname = usePathname();
   const title = titleForPath(pathname);
 
@@ -21,13 +24,24 @@ export function Topbar({ name, role, className }: TopbarProps) {
     <header
       data-testid="topbar"
       className={cn(
-        "border-border bg-background/80 sticky top-0 z-30 hidden h-14 items-center gap-3 border-b px-4 backdrop-blur md:flex",
+        "flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear",
+        "group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
+        "bg-background sticky top-0 z-30 hidden md:flex",
         className,
       )}
     >
-      <SidebarTrigger className="-ml-1" />
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">{title}</p>
-      <UserMenu name={name} role={role} />
+      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+        <SidebarTrigger className="-ml-1" />
+        <Separator
+          orientation="vertical"
+          className="mx-2 data-vertical:h-4 data-vertical:self-auto"
+        />
+        <h1 className="min-w-0 truncate text-base font-medium">{title}</h1>
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
+          <UserMenu name={name} email={email} role={role} />
+        </div>
+      </div>
     </header>
   );
 }

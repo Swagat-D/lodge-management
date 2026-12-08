@@ -1,4 +1,6 @@
-import { User } from "lucide-react";
+"use client";
+
+import { User } from "@phosphor-icons/react";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { STATUS_META } from "@/components/dashboard/status-meta";
 import type { RoomStatus, RoomType } from "@/lib/types";
@@ -77,7 +79,7 @@ export function RoomCard({
         <span>
           {capitalizeType(type)} · {guestCount}/{capacity}
         </span>
-        <User className="size-3.5" aria-hidden />
+        <User className="size-3.5" weight="regular" aria-hidden />
       </div>
       {line3 ? <p className="text-foreground/80 mt-1 truncate text-sm">{line3}</p> : null}
     </button>

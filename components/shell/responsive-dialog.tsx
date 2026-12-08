@@ -64,7 +64,7 @@ export function ResponsiveDialog({
           {children}
         </div>
         {footer ? (
-          <DrawerFooter className="border-border bg-background/95 pb-safe sticky bottom-0 border-t backdrop-blur">
+          <DrawerFooter className="border-border bg-background pb-safe sticky bottom-0 border-t">
             {footer}
           </DrawerFooter>
         ) : null}

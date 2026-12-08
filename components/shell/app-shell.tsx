@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shell/app-sidebar";
@@ -13,6 +13,7 @@ type AppShellProps = {
   children: ReactNode;
   lodgeName: string;
   name: string;
+  email?: string;
   role: Role;
   groups: { label: string; items: NavItem[] }[];
   tabs: NavItem[];
@@ -23,6 +24,7 @@ export function AppShell({
   children,
   lodgeName,
   name,
+  email,
   role,
   groups,
   tabs,
@@ -32,10 +34,22 @@ export function AppShell({
   const isLg = useMediaQuery("(min-width: 1024px)");
 
   return (
-    <SidebarProvider key={isLg ? "lg" : "md"} defaultOpen={isLg} className="min-h-dvh">
-      {isMdUp ? <AppSidebar lodgeName={lodgeName} groups={groups} name={name} role={role} /> : null}
+    <SidebarProvider
+      key={isLg ? "lg" : "md"}
+      defaultOpen={isLg}
+      className="min-h-dvh"
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 72)",
+          "--header-height": "calc(var(--spacing) * 12)",
+        } as CSSProperties
+      }
+    >
+      {isMdUp ? (
+        <AppSidebar lodgeName={lodgeName} groups={groups} name={name} email={email} role={role} />
+      ) : null}
       <SidebarInset>
-        {isMdUp ? <Topbar name={name} role={role} /> : null}
+        {isMdUp ? <Topbar name={name} email={email} role={role} /> : null}
         <div id="page-root" className="pb-tabbar flex flex-1 flex-col md:pb-0">
           {children}
         </div>

@@ -14,6 +14,7 @@ async function AppShellFrame({ children }: { children: ReactNode }) {
     <AppShell
       lodgeName={settings.lodgeName}
       name={user.name}
+      email={user.email}
       role={user.role}
       groups={nav.groups}
       tabs={nav.tabs}

@@ -1,23 +1,25 @@
+"use client";
+
+import type { Icon } from "@phosphor-icons/react";
 import {
-  Building2,
-  ChartColumn,
-  Ellipsis,
-  LayoutDashboard,
-  ScrollText,
-  Settings,
-  UserCog,
+  Buildings,
+  ChartBar,
+  ClockCounterClockwise,
+  DotsThreeOutline,
+  GearSix,
+  SquaresFour,
+  UserGear,
   Users,
-  type LucideIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import type { NavIcon } from "@/components/shell/nav-config";
 
-export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
-  dashboard: LayoutDashboard,
+export const NAV_ICONS: Record<NavIcon, Icon> = {
+  dashboard: SquaresFour,
   stays: Users,
-  reports: ChartColumn,
-  layout: Building2,
-  users: UserCog,
-  settings: Settings,
-  audit: ScrollText,
-  more: Ellipsis,
+  reports: ChartBar,
+  layout: Buildings,
+  users: UserGear,
+  settings: GearSix,
+  audit: ClockCounterClockwise,
+  more: DotsThreeOutline,
 };

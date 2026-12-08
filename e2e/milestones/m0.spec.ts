@@ -24,9 +24,7 @@ test.describe("M0 milestone demo", () => {
 
     await page.goto("/design");
     await page.getByTestId("theme-toggle").click();
-    await page.getByRole("menuitem", { name: "Dark" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await expect(page.getByRole("menu")).toBeHidden();
     await expectNoA11yViolations(page);
   });
 

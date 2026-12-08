@@ -10,8 +10,7 @@ export function PageToolbar({ children, className }: PageToolbarProps) {
   return (
     <div
       className={cn(
-        "border-border bg-background/80 sticky top-14 z-10 border-b backdrop-blur md:top-14",
-        "top-[56px]",
+        "border-border bg-background sticky top-[56px] z-10 border-b md:top-(--header-height)",
         className,
       )}
     >

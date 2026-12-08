@@ -5,8 +5,8 @@ import { getSettings } from "@/lib/services/settings";
 import { navForRole } from "@/components/shell/nav-config";
 import { Page } from "@/components/shell/page";
 import { ListCard } from "@/components/shell/list-card";
+import { MoreSetupLinks } from "@/components/shell/more-setup-links";
 import { MoreThemeControl } from "@/components/shell/more-theme-control";
-import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -40,43 +40,21 @@ async function MoreContent() {
           meta={<Badge variant="secondary">{user.role.replaceAll("_", " ")}</Badge>}
           leading={
             <Avatar className="size-10">
-              <AvatarFallback className="bg-primary/15 text-primary font-medium">
+              <AvatarFallback className="bg-muted text-foreground font-medium">
                 {initials(user.name)}
               </AvatarFallback>
             </Avatar>
           }
         />
 
-        {moreItems.length > 0 ? (
-          <section className="space-y-2">
-            <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide uppercase">
-              Setup
-            </h2>
-            <div className="flex flex-col gap-2">
-              {moreItems.map((item) => {
-                const Icon = NAV_ICONS[item.icon];
-                return (
-                  <ListCard
-                    key={item.key}
-                    title={item.title}
-                    href={item.href}
-                    leading={<Icon className="size-4" />}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
+        <MoreSetupLinks items={moreItems} />
 
         <section className="space-y-2">
           <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide uppercase">
             App
           </h2>
-          <div className="border-border bg-card space-y-3 rounded-xl border p-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-medium">Theme</p>
-              <MoreThemeControl />
-            </div>
+          <div className="flex flex-col gap-2">
+            <MoreThemeControl />
             <ListCard title="Help" href="/more#help" subtitle="FAQ for common front-desk tasks" />
           </div>
         </section>

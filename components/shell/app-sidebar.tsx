@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Hotel } from "lucide-react";
+import { BuildingOffice } from "@phosphor-icons/react";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -23,32 +24,36 @@ type AppSidebarProps = {
   lodgeName: string;
   groups: { label: string; items: NavItem[] }[];
   name: string;
+  email?: string;
   role: Role;
   className?: string;
 };
 
-export function AppSidebar({ lodgeName, groups, name, role, className }: AppSidebarProps) {
+export function AppSidebar({ lodgeName, groups, name, email, role, className }: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
-    <Sidebar data-testid="app-sidebar" collapsible="icon" className={className}>
-      <SidebarHeader className="border-border border-b">
-        <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-            <Hotel className="size-4" aria-hidden />
-          </div>
-          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-semibold tracking-tight">{lodgeName}</p>
-            <p className="text-sidebar-foreground truncate text-xs">Lodge Manager</p>
-          </div>
-        </div>
+    <Sidebar data-testid="app-sidebar" variant="inset" collapsible="icon" className={className}>
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              render={<Link href="/dashboard" prefetch />}
+              className="data-[slot=sidebar-menu-button]:p-1.5!"
+            >
+              <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
+                <BuildingOffice className="size-5" weight="regular" aria-hidden />
+              </div>
+              <span className="truncate text-base font-semibold">{lodgeName}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         {groups.map((group) => (
           <SidebarGroup key={group.label}>
-            <div className="text-sidebar-foreground flex h-8 shrink-0 items-center px-2 text-xs font-medium">
-              {group.label}
-            </div>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
@@ -62,7 +67,7 @@ export function AppSidebar({ lodgeName, groups, name, role, className }: AppSide
                         tooltip={item.title}
                         data-testid={`nav-${item.key === "dashboard" ? "dashboard" : item.key === "layout" ? "layout-manager" : item.key}`}
                       >
-                        <Icon className="size-4" />
+                        <Icon className="size-4" weight={active ? "fill" : "regular"} />
                         <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -73,8 +78,8 @@ export function AppSidebar({ lodgeName, groups, name, role, className }: AppSide
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarFooter className="border-border border-t">
-        <UserMenu name={name} role={role} compact />
+      <SidebarFooter>
+        <UserMenu name={name} email={email} role={role} compact />
       </SidebarFooter>
     </Sidebar>
   );

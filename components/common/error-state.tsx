@@ -1,4 +1,6 @@
-import { TriangleAlert } from "lucide-react";
+"use client";
+
+import { Warning } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 type ErrorStateProps = {
@@ -14,9 +16,7 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div className="border-border bg-card flex flex-col items-center justify-center gap-3 rounded-xl border px-6 py-12 text-center">
-      <div className="bg-destructive/10 text-destructive flex size-12 items-center justify-center rounded-full">
-        <TriangleAlert className="size-5" aria-hidden />
-      </div>
+      <Warning className="text-destructive size-8" weight="regular" aria-hidden />
       <div className="space-y-1">
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {description ? (

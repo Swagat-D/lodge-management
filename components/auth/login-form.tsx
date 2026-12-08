@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { CircleNotch, Eye, EyeSlash } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { loginAction } from "@/lib/actions/auth";
 import { loginSchema, type LoginInput } from "@/lib/validation/auth";
@@ -98,11 +98,16 @@ export function LoginForm({ next }: LoginFormProps) {
                 </FormControl>
                 <button
                   type="button"
+                  data-qa-inline
                   className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide characters" : "Show characters"}
                 >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  {showPassword ? (
+                    <EyeSlash className="size-4" weight="regular" />
+                  ) : (
+                    <Eye className="size-4" weight="regular" />
+                  )}
                 </button>
               </div>
               <FormMessage />
@@ -117,7 +122,9 @@ export function LoginForm({ next }: LoginFormProps) {
           data-testid="login-submit"
           data-primary-action
         >
-          {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+          {pending ? (
+            <CircleNotch className="size-4 animate-spin" weight="regular" aria-hidden />
+          ) : null}
           Sign in
         </Button>
       </form>

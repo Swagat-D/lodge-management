@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
+import { CaretRight } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 type ListCardProps = {
@@ -43,7 +45,11 @@ export function ListCard({
         {children}
       </div>
       {navigates ? (
-        <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
+        <CaretRight
+          className="text-muted-foreground size-4 shrink-0"
+          weight="regular"
+          aria-hidden
+        />
       ) : null}
     </>
   );

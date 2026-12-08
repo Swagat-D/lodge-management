@@ -1,37 +1,32 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
-const OPTIONS = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
-] as const;
+function subscribe() {
+  return () => {};
+}
 
 export function MoreThemeControl() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <div role="group" aria-label="Theme" className="bg-muted inline-flex rounded-lg p-0.5">
-      {OPTIONS.map((option) => {
-        const active = (theme ?? "system") === option.value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => setTheme(option.value)}
-            className={cn(
-              "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
-              active
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {option.label}
-          </button>
-        );
-      })}
+    <div className="border-border bg-card flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border p-4">
+      <p className="text-sm font-medium">Dark mode</p>
+      <Switch
+        data-testid="theme-switch"
+        checked={isDark}
+        disabled={!mounted}
+        onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+        aria-label="Dark mode"
+      />
     </div>
   );
 }

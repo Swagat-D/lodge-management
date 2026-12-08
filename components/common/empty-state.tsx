@@ -1,19 +1,20 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 type EmptyStateProps = {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   description?: string;
   action?: ReactNode;
 };
 
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon: IconComponent, title, description, action }: EmptyStateProps) {
   return (
-    <div className="border-border bg-card/50 flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center">
-      <div className="bg-muted text-muted-foreground flex size-12 items-center justify-center rounded-full">
-        <Icon className="size-5" aria-hidden />
-      </div>
+    <div
+      data-empty-state
+      className="border-border bg-card flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
+    >
+      <IconComponent className="text-muted-foreground size-8" weight="regular" aria-hidden />
       <div className="space-y-1">
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {description ? (

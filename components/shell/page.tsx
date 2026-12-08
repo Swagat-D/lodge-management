@@ -40,15 +40,15 @@ export function Page({
         back={back}
         actions={mobileActions}
       />
-      <div className="mx-auto w-full max-w-[1600px] px-4 py-4 md:px-6 md:py-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
         <PageHeader
           title={title}
           description={description}
           actions={primaryAction}
-          className="mb-6 hidden md:flex"
+          className="hidden md:flex"
         />
         {toolbar}
-        <div className={cn(toolbar ? "mt-4" : undefined)}>{children}</div>
+        <div>{children}</div>
       </div>
       {mobilePrimaryAction ? <StickyActionBar>{mobilePrimaryAction}</StickyActionBar> : null}
     </div>

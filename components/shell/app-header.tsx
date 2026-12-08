@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft } from "@phosphor-icons/react";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,9 +22,9 @@ export function AppHeader({ title, largeTitle = false, lodgeName, back, actions 
     <header
       data-testid="app-header"
       className={cn(
-        "bg-background/80 sticky top-0 z-30 md:hidden",
-        "pt-safe backdrop-blur",
-        scrolled && "border-border border-b shadow-xs",
+        "bg-background sticky top-0 z-30 md:hidden",
+        "pt-safe",
+        scrolled && "border-border border-b",
       )}
     >
       <div className="flex h-14 items-center gap-1 px-2">
@@ -36,7 +36,7 @@ export function AppHeader({ title, largeTitle = false, lodgeName, back, actions 
             aria-label={back.label ?? "Back"}
             className="shrink-0"
           >
-            <ChevronLeft className="size-5" />
+            <CaretLeft className="size-5" weight="regular" />
           </Button>
         ) : (
           <div className="w-2 shrink-0" />

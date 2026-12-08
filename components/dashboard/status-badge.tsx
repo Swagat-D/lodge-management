@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import type { RoomStatus } from "@/lib/types";
 import { STATUS_META } from "@/components/dashboard/status-meta";
@@ -21,7 +23,7 @@ export function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
         size === "sm" && "px-1.5 text-[11px]",
       )}
     >
-      <Icon className="size-3.5" aria-hidden />
+      <Icon className="size-3.5" weight="regular" aria-hidden />
       {meta.label}
     </span>
   );

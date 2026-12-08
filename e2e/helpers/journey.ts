@@ -2,7 +2,8 @@ import type { Locator, Page } from "@playwright/test";
 
 type JourneyAction = "click" | "tap" | "fill";
 
-export function startJourney(_page: Page) {
+export function startJourney(page: Page) {
+  void page;
   let steps = 0;
 
   return {

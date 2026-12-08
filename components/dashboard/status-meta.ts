@@ -1,12 +1,14 @@
-import type { LucideIcon } from "lucide-react";
-import { BedDouble, CircleCheck, Clock, Wrench } from "lucide-react";
+"use client";
+
+import type { Icon } from "@phosphor-icons/react";
+import { Bed, CheckCircle, Clock, Wrench } from "@phosphor-icons/react";
 import type { RoomStatus } from "@/lib/types";
 
 export const STATUS_META: Record<
   RoomStatus,
   {
     label: string;
-    icon: LucideIcon;
+    icon: Icon;
     badgeClass: string;
     cardClass: string;
     dotClass: string;
@@ -14,16 +16,16 @@ export const STATUS_META: Record<
 > = {
   AVAILABLE: {
     label: "Available",
-    icon: CircleCheck,
+    icon: CheckCircle,
     badgeClass:
-      "border-status-available/30 bg-status-available/10 text-emerald-700 dark:text-emerald-300",
+      "border-status-available/30 bg-status-available/10 text-emerald-700 dark:text-emerald-400",
     cardClass: "border-l-status-available bg-status-available/5",
     dotClass: "bg-status-available",
   },
   OCCUPIED: {
     label: "Occupied",
-    icon: BedDouble,
-    badgeClass: "border-status-occupied/30 bg-status-occupied/10 text-rose-700 dark:text-rose-300",
+    icon: Bed,
+    badgeClass: "border-status-occupied/30 bg-status-occupied/10 text-rose-700 dark:text-rose-400",
     cardClass: "border-l-status-occupied bg-status-occupied/5",
     dotClass: "bg-status-occupied",
   },

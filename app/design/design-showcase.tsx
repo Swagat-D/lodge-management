@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Inbox } from "lucide-react";
+import { Tray } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
@@ -157,7 +157,7 @@ export function DesignShowcase() {
 
       <section className="grid gap-4 md:grid-cols-2">
         <EmptyState
-          icon={Inbox}
+          icon={Tray}
           title="No rooms yet"
           description="Add floors and rooms to start taking stays."
           action={
