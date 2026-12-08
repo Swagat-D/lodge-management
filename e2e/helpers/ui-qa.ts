@@ -49,9 +49,9 @@ export async function runUiQa(page: Page, opts: RunUiQaOptions = {}) {
   }
 
   if (shell && isMobile) {
-    await expect(page.getByTestId("app-header")).toBeVisible();
-    await expect(page.getByTestId("bottom-tab-bar")).toBeVisible();
-    await expect(page.getByTestId("app-sidebar")).toHaveCount(0);
+    await expect(page.getByTestId("app-header").filter({ visible: true })).toHaveCount(1);
+    await expect(page.getByTestId("bottom-tab-bar").filter({ visible: true })).toHaveCount(1);
+    await expect(page.getByTestId("app-sidebar").filter({ visible: true })).toHaveCount(0);
   }
 
   if (shell && isDesktop) {

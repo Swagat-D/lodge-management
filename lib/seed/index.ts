@@ -51,9 +51,11 @@ function intervalsOverlap(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): b
 export async function seedDatabase({
   now = new Date(),
   keepUsers = false,
+  empty = false,
 }: {
   now?: Date;
   keepUsers?: boolean;
+  empty?: boolean;
 } = {}): Promise<SeedResult> {
   await connectDB();
 
@@ -109,6 +111,22 @@ export async function seedDatabase({
     );
     usersByEmail.set(seedUser.email.toLowerCase(), { id: String(doc._id) });
     usersByEmail.set(email, { id: String(doc._id) });
+  }
+
+  if (empty) {
+    await Settings.create({
+      key: "lodge",
+      lodgeName: "My Lodge",
+      timezone: "Asia/Kolkata",
+      checkoutTime: "11:00",
+    });
+    return {
+      users: SEED_USERS.length,
+      floors: 0,
+      rooms: 0,
+      activeStays: 0,
+      pastStays: 0,
+    };
   }
 
   await Settings.create({

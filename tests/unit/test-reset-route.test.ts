@@ -14,7 +14,7 @@ describe("test-reset route", () => {
 
   it("returns 404 when E2E is not set", async () => {
     delete process.env.E2E;
-    const response = await POST();
+    const response = await POST(new Request("http://localhost/api/test-reset", { method: "POST" }));
     expect(response.status).toBe(404);
   });
 });

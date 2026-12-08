@@ -86,10 +86,10 @@ test.describe("layout manager read", () => {
       const firstFloor = visibleTestId(page, "floor-card-1");
       await expect(firstFloor.locator('[data-testid^="room-row-"]')).toHaveCount(10);
     } else {
-      await expect(page.getByTestId("floor-chip-1")).toBeVisible();
-      await expect(page.getByTestId("floor-chip-2")).toBeVisible();
-      await expect(page.getByTestId("floor-chip-3")).toBeVisible();
-      await expect(page.getByTestId("floor-mobile-1")).toBeVisible();
+      await expect(visibleTestId(page, "floor-chip-1")).toBeVisible();
+      await expect(visibleTestId(page, "floor-chip-2")).toBeVisible();
+      await expect(visibleTestId(page, "floor-chip-3")).toBeVisible();
+      await expect(visibleTestId(page, "floor-mobile-1")).toBeVisible();
     }
   });
 

@@ -64,19 +64,51 @@ export async function updateSettings(
   actor: Actor,
 ): Promise<SettingsView> {
   await connectDB();
+  const before = await Settings.findOne({ key: "lodge" }).lean();
+
+  const changedKeys: string[] = [];
+  if (input.lodgeName !== undefined && input.lodgeName !== before?.lodgeName) {
+    changedKeys.push("lodgeName");
+  }
+  if (input.address !== undefined && (input.address ?? null) !== (before?.address ?? null)) {
+    changedKeys.push("address");
+  }
+  if (input.phone !== undefined && (input.phone ?? null) !== (before?.phone ?? null)) {
+    changedKeys.push("phone");
+  }
+  if (input.timezone !== undefined && input.timezone !== before?.timezone) {
+    changedKeys.push("timezone");
+  }
+  if (input.checkoutTime !== undefined && input.checkoutTime !== before?.checkoutTime) {
+    changedKeys.push("checkoutTime");
+  }
+  if (input.setupDismissedAt !== undefined) {
+    const beforeDismissed = before?.setupDismissedAt?.getTime() ?? null;
+    const nextDismissed = input.setupDismissedAt?.getTime() ?? null;
+    if (beforeDismissed !== nextDismissed) {
+      changedKeys.push("setupDismissedAt");
+    }
+  }
+
+  const $set: Record<string, unknown> = {
+    ...(input.lodgeName !== undefined ? { lodgeName: input.lodgeName } : {}),
+    ...(input.address !== undefined && input.address !== null ? { address: input.address } : {}),
+    ...(input.phone !== undefined && input.phone !== null ? { phone: input.phone } : {}),
+    ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
+    ...(input.checkoutTime !== undefined ? { checkoutTime: input.checkoutTime } : {}),
+    ...(input.setupDismissedAt !== undefined ? { setupDismissedAt: input.setupDismissedAt } : {}),
+  };
+  const $unset: Record<string, ""> = {
+    ...(input.address === null ? { address: "" } : {}),
+    ...(input.phone === null ? { phone: "" } : {}),
+    ...(input.setupDismissedAt === null ? { setupDismissedAt: "" } : {}),
+  };
+
   const doc = await Settings.findOneAndUpdate(
     { key: "lodge" },
     {
-      $set: {
-        ...(input.lodgeName !== undefined ? { lodgeName: input.lodgeName } : {}),
-        ...(input.address !== undefined ? { address: input.address } : {}),
-        ...(input.phone !== undefined ? { phone: input.phone } : {}),
-        ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
-        ...(input.checkoutTime !== undefined ? { checkoutTime: input.checkoutTime } : {}),
-        ...(input.setupDismissedAt !== undefined
-          ? { setupDismissedAt: input.setupDismissedAt }
-          : {}),
-      },
+      ...(Object.keys($set).length > 0 ? { $set } : {}),
+      ...(Object.keys($unset).length > 0 ? { $unset } : {}),
       $setOnInsert: { key: "lodge" },
     },
     { returnDocument: "after", upsert: true },
@@ -92,6 +124,7 @@ export async function updateSettings(
     entity: "settings",
     entityId: toId(doc._id),
     summary: "Updated lodge settings",
+    meta: { changedKeys },
   });
 
   return mapSettings(doc);

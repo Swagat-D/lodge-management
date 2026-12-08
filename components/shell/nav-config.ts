@@ -80,7 +80,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/settings",
         icon: "settings",
         permission: "settings:manage",
-        ready: false,
+        ready: true,
       },
       {
         key: "audit",
