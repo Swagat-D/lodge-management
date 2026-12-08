@@ -4,7 +4,8 @@ Breaking any rule below counts as a failed sprint, even if `verify` passes.
 
 ## 1. Stack (fixed: do not add alternatives)
 - Next.js **16.5** App Router, React 19, TypeScript strict, Tailwind CSS v4.
-- UI: **shadcn/ui** components in `components/ui/`, `lucide-react` icons, `sonner` toasts, `vaul` drawer (through shadcn `drawer`), `next-themes` (default light, no system option; one simple toggle).
+- UI: **shadcn/ui** components in `components/ui/`, **Phosphor icons** (`@phosphor-icons/react`; see 02-DESIGN §13). `lucide-react` stays only because shadcn's own `components/ui/*` files use it internally (chevrons, close X); **never import lucide in our code**. Plus `sonner` toasts, `vaul` drawer (through shadcn `drawer`), `next-themes` (default light, no system option; one simple toggle).
+- **Icon names in sprint files** may be written as Lucide names (e.g. `Hotel`, `Building2`, `ShieldX`) because they were written first. Always translate them with the table in 02-DESIGN §13. Types: use Phosphor's `Icon` type instead of `LucideIcon`.
 - **Visual style:** light mode by default, flat and professional, like shadcn `dashboard-01`. A simple neutral dark mode exists behind one toggle. No gradients, no `backdrop-blur`, no indigo/colour accents (see 02-DESIGN §0).
 - Forms: `react-hook-form` + `@hookform/resolvers/zod` + `zod`.
 - DB: **MongoDB via `mongoose`**. No Prisma, no Drizzle, no raw `mongodb` driver calls outside `lib/db`.

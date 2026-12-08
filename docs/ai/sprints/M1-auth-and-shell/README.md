@@ -7,7 +7,7 @@
 | 1.1 DB & models | Mongoose connection; 8 models; the one-active-stay-per-room index |
 | 1.2 Auth core | Login, DB sessions, roles/permissions, guards, `proxy.ts`, seed data, E2E logins |
 | 1.3 Responsive app shell | Web shell + mobile app shell, page templates (`<Page>`, StickyActionBar, ListCard…), More page, UI-QA helpers |
-| 1.4 Visual reset | Flat dashboard-01 look applied to everything built so far: light default, neutral dark mode, one simple theme toggle, no gradients or indigo |
+| 1.4 Visual reset | Flat dashboard-01 look applied to everything built so far: light default, neutral dark mode, one simple theme toggle, Phosphor icons, no gradients or indigo, anti-AI checklist |
 | 1.5 User management | `/users` as a table on desktop and a card list + bottom sheets on the phone; role rules in the service |
 
 ## Demo script → `e2e/milestones/m1.spec.ts`

@@ -43,3 +43,24 @@ Call `await runUiQa(page)` in at least one test per page. It asserts:
 **Empty / loading / error**
 - [ ] Every list has an empty state with the copy from 04-PRODUCT §9.
 - [ ] Skeletons match the shape of the real content.
+
+
+## C. Anti-AI-template checklist (strict: any "yes" is a defect to fix)
+A product designer should never be able to say "this looks AI-generated". Check every screenshot:
+- [ ] Any gradient, glow, blur, glass effect, or coloured shadow? (Automated A.8 catches CSS; also look at charts and images.)
+- [ ] Icons sitting in coloured circles or rounded tiles on cards or KPIs? (Only the logo mark may have a background.)
+- [ ] Sparkle, magic-wand, rocket, or "AI" icons, or emoji, anywhere?
+- [ ] More than one accent colour, or colour used for decoration rather than status/destructive meaning?
+- [ ] Badge overload: more than one badge per card/row, or badges used for plain information?
+- [ ] Marketing-style UI inside the app: big centred hero headings, taglines, "Welcome back! 👋", decorative illustrations, blobs, or patterns?
+- [ ] Filler or vague copy ("Lorem", "Seamlessly manage…", "Unlock insights", "Supercharge") instead of the copy deck in 04-PRODUCT §9?
+- [ ] Inconsistent radii (mixing `rounded-2xl`/`rounded-3xl` cards with `rounded-md`), or radius bigger than 02-DESIGN §11?
+- [ ] Mixed icon styles (Lucide and Phosphor side by side, filled and outline mixed outside active nav)?
+- [ ] Everything centred? (App screens are left-aligned; only empty states and login are centred.)
+- [ ] Card soup: cards inside cards, or every element wrapped in its own bordered box?
+- [ ] Heavy font weights everywhere? (Use `font-semibold` only for titles and key numbers; body text uses `font-normal`, labels `font-medium`.)
+- [ ] Fake data that looks fake (perfect round numbers, "John Doe")? Use the seed data.
+
+Automate what you can. Add to `runUiQa`:
+- **A.9:** no element whose `src` or `href` is an image of type gif/webp/png larger than 200px **inside `/app` routes** (decorative images); exempt the PWA icons and QR codes.
+- **A.10:** every `svg` icon inside `main` with a width over 32px fails, unless it sits in an empty state (`[data-empty-state]`).

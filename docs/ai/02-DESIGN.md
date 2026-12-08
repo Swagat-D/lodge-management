@@ -19,6 +19,7 @@ Goal: **simple, calm, professional**, in the style of Linear and the Vercel dash
 - No fancy theming: no "System" option, no theme dropdown, no coloured dark theme. Dark mode is plain zinc, the same as the shadcn default dark.
 - No accent colour besides near-black primary. No indigo/purple.
 - No emoji in the UI.
+- Nothing that looks AI-generated or templated. See the anti-AI checklist in 05-UI-QA §C.
 
 ## 1. Foundations
 - **Font:** Geist Sans for UI, Geist Mono for room numbers and figures (`font-mono tabular-nums`). Already loaded in `app/layout.tsx`. Set `--font-sans` and use it on `body`.
@@ -33,10 +34,10 @@ Goal: **simple, calm, professional**, in the style of Linear and the Vercel dash
 - **Motion:** 150–200 ms `ease-out` for hover and press; dialogs and sheets use shadcn defaults. Wrap custom animation in `motion-safe:`.
 
 ## 2. Status tokens (add to `app/globals.css` in Sprint 0.2)
-| Status | Label | Token | Value | Icon (lucide) |
+| Status | Label | Token | Value | Icon (Phosphor) |
 |---|---|---|---|---|
-| AVAILABLE | Available | `--status-available` | emerald-500 `oklch(0.70 0.17 162)` | `CircleCheck` |
-| OCCUPIED | Occupied | `--status-occupied` | rose-500 `oklch(0.65 0.22 16)` | `BedDouble` |
+| AVAILABLE | Available | `--status-available` | emerald-500 `oklch(0.70 0.17 162)` | `CheckCircle` |
+| OCCUPIED | Occupied | `--status-occupied` | rose-500 `oklch(0.65 0.22 16)` | `Bed` |
 | DUE_OUT | Due out | `--status-due` | amber-500 `oklch(0.77 0.16 70)` | `Clock` |
 | MAINTENANCE | Maintenance | `--status-maintenance` | slate-400 `oklch(0.70 0.02 257)` | `Wrench` |
 
@@ -85,7 +86,7 @@ Content order: header (room number, type, floor, StatusBadge) → stay card (dat
 - `ErrorState` plus `error.tsx` files: a friendly message and a "Try again" button that calls `reset()`.
 
 ## 4. Layout shell
-Two shells, chosen by CSS breakpoint: **web mode** (§10) and **app mode** (§9). Nav groups and tabs are defined in 04-PRODUCT §5. Icons: Dashboard/Home `LayoutDashboard`, Stays `Users`, Reports `ChartColumn`, Layout `Building2`, Users `UserCog`, Audit `ScrollText`, Settings `Settings`, More `Ellipsis`, Check-in FAB `Plus`.
+Two shells, chosen by CSS breakpoint: **web mode** (§10) and **app mode** (§9). Nav groups and tabs are defined in 04-PRODUCT §5. Icons (Phosphor, see §13): Dashboard/Home `SquaresFour`, Stays `Users`, Reports `ChartBar`, Layout `Buildings`, Users `UserGear`, Audit `ClockCounterClockwise`, Settings `GearSix`, More `DotsThreeOutline`, Check-in FAB `Plus`.
 Nav items the user has no permission for are **not rendered** (and the pages still deny access on the server).
 
 ## 5. Copy & formatting
@@ -190,3 +191,57 @@ Sheets: 250 ms `cubic-bezier(0.32,0.72,0,1)` (vaul default). Tab switch: no page
 
 ## 12. PWA visual identity
 App icon: a white `Hotel`-style glyph on a solid zinc-900 (`#18181b`) rounded square (maskable safe zone 80%). `theme_color` `#ffffff`; `background_color` `#ffffff`. Splash = background colour + icon (the browser generates it from the manifest).
+
+
+## 13. Icons: Phosphor
+- **Package:** `@phosphor-icons/react`. In **Server Components** import from `@phosphor-icons/react/dist/ssr`; in Client Components import from `@phosphor-icons/react`. Check the export names in `node_modules/@phosphor-icons/react/dist/index.d.ts` if an import fails.
+- **Weights:** `regular` everywhere. Use `fill` **only** for the active item in the sidebar and the bottom tab bar. Use `bold` only inside very small badges (≤12px). Never use `duotone` or `thin`.
+- **Sizes:** 16px inline (buttons, table rows, badges: `size={16}` or `className="size-4"`), 20px in navigation and the tab bar, 24px for the FAB, 32px for empty-state icons. Nothing larger.
+- **Colour:** icons inherit `currentColor` (muted or foreground). **Never put icons in coloured circles or tiles**, except the single logo mark and status dots.
+- **Type:** `import type { Icon } from "@phosphor-icons/react"` for props (replacing `LucideIcon`).
+- **Mapping** (Lucide name in older docs → Phosphor):
+
+| Meaning | Lucide (old) | Phosphor |
+|---|---|---|
+| Logo / lodge | Hotel | `BuildingOffice` |
+| Dashboard / Home | LayoutDashboard | `SquaresFour` |
+| Stays / guests | Users | `Users` |
+| Single guest | User | `User` |
+| Primary guest | Star | `Star` (weight fill, small) |
+| Reports | ChartColumn | `ChartBar` |
+| Layout / floors | Building2 | `Buildings` |
+| User management | UserCog | `UserGear` |
+| Audit log | ScrollText | `ClockCounterClockwise` |
+| Settings | Settings | `GearSix` |
+| More | Ellipsis | `DotsThreeOutline` |
+| Add / check in | Plus | `Plus` |
+| Available | CircleCheck | `CheckCircle` |
+| Occupied | BedDouble | `Bed` |
+| Due out | Clock | `Clock` |
+| Maintenance | Wrench | `Wrench` |
+| Search | Search | `MagnifyingGlass` |
+| Filter | Filter | `Funnel` |
+| Refresh | RefreshCw | `ArrowClockwise` |
+| Calendar / dates | Calendar | `CalendarBlank` |
+| Phone | Phone | `Phone` |
+| ID document | IdCard | `IdentificationCard` |
+| Edit | Pencil | `PencilSimple` |
+| Delete / archive | Trash2 / Archive | `Trash` / `Archive` |
+| Move room | ArrowRightLeft | `ArrowsLeftRight` |
+| Check out | LogOut (door) | `SignOut` |
+| Log out | LogOut | `SignOut` |
+| Back | ChevronLeft | `CaretLeft` |
+| Expand / select | ChevronDown | `CaretDown` |
+| Theme | Moon / Sun | `Moon` / `Sun` |
+| Share link | Share2 / Link | `ShareNetwork` / `Link` |
+| QR code | QrCode | `QrCode` |
+| Copy | Copy | `Copy` |
+| Export / download | Download | `DownloadSimple` |
+| Install app | Download / Smartphone | `DeviceMobile` |
+| Offline | WifiOff | `WifiSlash` |
+| Forbidden | ShieldX | `ShieldWarning` |
+| Not found / empty | SearchX | `MagnifyingGlassMinus` |
+| Warning / error | AlertTriangle | `Warning` |
+| Info | Info | `Info` |
+| Close | X | `X` |
+| Success | Check | `Check` |
