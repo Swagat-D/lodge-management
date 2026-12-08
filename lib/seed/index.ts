@@ -81,8 +81,9 @@ export async function seedDatabase({
 
   const env = getEnv();
   const passwordHash = await hashPassword(SEED_PASSWORD);
+  // E2E always uses SEED_PASSWORD so Playwright logins and storage restores stay in sync.
   const superAdminPasswordHash =
-    env.SEED_SUPERADMIN_PASSWORD === SEED_PASSWORD
+    process.env.E2E === "1" || env.SEED_SUPERADMIN_PASSWORD === SEED_PASSWORD
       ? passwordHash
       : await hashPassword(env.SEED_SUPERADMIN_PASSWORD);
 

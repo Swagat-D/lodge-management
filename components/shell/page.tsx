@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/shell/app-header";
+import { MobilePrimary } from "@/components/shell/mobile-primary";
 import { PageHeader } from "@/components/shell/page-header";
-import { StickyActionBar } from "@/components/shell/sticky-action-bar";
 import { cn } from "@/lib/utils";
 
 type PageProps = {
@@ -41,16 +41,13 @@ export function Page({
         actions={mobileActions}
       />
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
-        <PageHeader
-          title={title}
-          description={description}
-          actions={primaryAction}
-          className="hidden md:flex"
-        />
+        <div className="hidden md:block">
+          <PageHeader title={title} description={description} actions={primaryAction} />
+        </div>
         {toolbar}
         <div>{children}</div>
       </div>
-      {mobilePrimaryAction ? <StickyActionBar>{mobilePrimaryAction}</StickyActionBar> : null}
+      {mobilePrimaryAction ? <MobilePrimary>{mobilePrimaryAction}</MobilePrimary> : null}
     </div>
   );
 }

@@ -19,14 +19,13 @@ describe("nav-config", () => {
   it("ready filtering hides unfinished sidebar items", () => {
     const admin = navForRole("ADMIN");
     const keys = admin.groups.flatMap((g) => g.items.map((i) => i.key));
-    expect(keys).toEqual(["dashboard"]);
+    expect(keys).toEqual(["dashboard", "users"]);
     expect(keys).not.toContain("stays");
-    expect(keys).not.toContain("users");
   });
 
   it("moreItems for staff are empty in the Setup group", () => {
     expect(navForRole("STAFF").moreItems).toEqual([]);
-    expect(navForRole("ADMIN").moreItems).toEqual([]);
+    expect(navForRole("ADMIN").moreItems.map((i) => i.key)).toEqual(["users"]);
   });
 
   it("isKeyboardOpen detects shrunk visual viewport", () => {

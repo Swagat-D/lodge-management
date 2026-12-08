@@ -15,6 +15,7 @@ type ListCardProps = {
   children?: ReactNode;
   className?: string;
   destructive?: boolean;
+  "data-testid"?: string;
 };
 
 export function ListCard({
@@ -27,6 +28,7 @@ export function ListCard({
   children,
   className,
   destructive,
+  "data-testid": testId,
 }: ListCardProps) {
   const navigates = Boolean(href);
   const content = (
@@ -61,7 +63,7 @@ export function ListCard({
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} data-testid={testId}>
         {content}
       </Link>
     );
@@ -69,11 +71,15 @@ export function ListCard({
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={classes}>
+      <button type="button" onClick={onClick} className={classes} data-testid={testId}>
         {content}
       </button>
     );
   }
 
-  return <div className={classes}>{content}</div>;
+  return (
+    <div className={classes} data-testid={testId}>
+      {content}
+    </div>
+  );
 }

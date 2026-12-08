@@ -72,7 +72,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/users",
         icon: "users",
         permission: "user:manage",
-        ready: false,
+        ready: true,
       },
       {
         key: "settings",

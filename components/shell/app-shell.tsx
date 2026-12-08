@@ -5,6 +5,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
+import { PagePrimaryProvider } from "@/components/shell/page-primary";
 import { Topbar } from "@/components/shell/topbar";
 import type { NavItem } from "@/components/shell/nav-config";
 import type { Role } from "@/lib/types";
@@ -34,27 +35,29 @@ export function AppShell({
   const isLg = useMediaQuery("(min-width: 1024px)");
 
   return (
-    <SidebarProvider
-      key={isLg ? "lg" : "md"}
-      defaultOpen={isLg}
-      className="min-h-dvh"
-      style={
-        {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
-        } as CSSProperties
-      }
-    >
-      {isMdUp ? (
-        <AppSidebar lodgeName={lodgeName} groups={groups} name={name} email={email} role={role} />
-      ) : null}
-      <SidebarInset>
-        {isMdUp ? <Topbar name={name} email={email} role={role} /> : null}
-        <div id="page-root" className="pb-tabbar flex flex-1 flex-col md:pb-0">
-          {children}
-        </div>
-      </SidebarInset>
-      {!isMdUp ? <BottomTabBar tabs={tabs} showFab={showFab} /> : null}
-    </SidebarProvider>
+    <PagePrimaryProvider>
+      <SidebarProvider
+        key={isLg ? "lg" : "md"}
+        defaultOpen={isLg}
+        className="min-h-dvh"
+        style={
+          {
+            "--sidebar-width": "calc(var(--spacing) * 72)",
+            "--header-height": "calc(var(--spacing) * 12)",
+          } as CSSProperties
+        }
+      >
+        {isMdUp ? (
+          <AppSidebar lodgeName={lodgeName} groups={groups} name={name} email={email} role={role} />
+        ) : null}
+        <SidebarInset>
+          {isMdUp ? <Topbar name={name} email={email} role={role} /> : null}
+          <div id="page-root" className="pb-tabbar flex flex-1 flex-col md:pb-0">
+            {children}
+          </div>
+        </SidebarInset>
+        {!isMdUp ? <BottomTabBar tabs={tabs} showFab={showFab} /> : null}
+      </SidebarProvider>
+    </PagePrimaryProvider>
   );
 }
