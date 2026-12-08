@@ -1,6 +1,6 @@
 # UI QA Checklist (run after EVERY UI sprint)
 
-You can see images. After `npm run verify`, open the screenshots in `e2e/__screenshots__/{desktop,tablet,mobile}/` that this sprint produced, and check each item. The app is **light mode only**. Fix the problems, re-run verify, and look again. In PROGRESS.md notes, write "UI-QA: passed (n fixes)".
+You can see images. After `npm run verify`, open the screenshots in `e2e/__screenshots__/{desktop,tablet,mobile}/` that this sprint produced, and check each item. Review the **light** screenshots in full. For dark mode, check only the screenshots the sprint names (usually one per page) for readability and borders. Fix the problems, re-run verify, and look again. In PROGRESS.md notes, write "UI-QA: passed (n fixes)".
 
 ## A. Automated (helpers in `e2e/helpers/ui-qa.ts`, created in Sprint 1.3)
 Call `await runUiQa(page)` in at least one test per page. It asserts:

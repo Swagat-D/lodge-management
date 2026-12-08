@@ -6,7 +6,7 @@ Goal: **simple, calm, professional**, in the style of Linear and the Vercel dash
 **Reference:** the shadcn block `dashboard-01` (`npx shadcn@latest add dashboard-01`): an inset sidebar, a thin header with a title, plain cards with a label, big number and small footnote, a clean data table. Our product should look like that: **simple, professional, calm, light.**
 
 **DO**
-- Light mode only. White/near-white surfaces, zinc neutrals, 1px borders.
+- **Light mode is the default** (white/near-white surfaces, zinc neutrals, 1px borders). A simple dark mode is available through one toggle, using shadcn's neutral zinc dark tokens.
 - Flat, solid colours. The primary colour is shadcn's default near-black (zinc-900). Buttons are black/white/outline/ghost, exactly as in dashboard-01.
 - Hierarchy through typography, spacing and borders, not colour.
 - Colour is reserved for **room status** (green / red / amber / grey) and destructive actions.
@@ -16,7 +16,7 @@ Goal: **simple, calm, professional**, in the style of Linear and the Vercel dash
 - No gradients anywhere: no `bg-gradient-*`, no `bg-linear-*`, no gradient text, and no gradient chart fills (dashboard-01's `SectionCards` uses `bg-linear-to-t from-primary/5`: **remove it**, use plain `bg-card`).
 - No glassmorphism or `backdrop-blur`; sticky bars use solid `bg-background`.
 - No coloured or large shadows, glows, neon, or decorative blobs/illustrations. Max `shadow-xs` on cards, `shadow-md` on popovers, dialogs and the FAB.
-- No dark mode, no theme toggle.
+- No fancy theming: no "System" option, no theme dropdown, no coloured dark theme. Dark mode is plain zinc, the same as the shadcn default dark.
 - No accent colour besides near-black primary. No indigo/purple.
 - No emoji in the UI.
 
@@ -26,7 +26,10 @@ Goal: **simple, calm, professional**, in the style of Linear and the Vercel dash
 - **Radius:** `--radius: 0.625rem` (the shadcn default). Cards `rounded-xl`, inputs and buttons `rounded-md`/`rounded-lg` (component defaults), pills `rounded-full`.
 - **Borders over shadows:** cards use `border bg-card shadow-xs`. Popovers and dialogs use the component defaults.
 - **Spacing:** page padding `px-4 py-4 lg:px-6 md:py-6` (same as dashboard-01); section gap `gap-4 md:gap-6`. Content max width `max-w-[1600px] mx-auto`.
-- **Light mode only:** `ThemeProvider` stays (shadcn's `sonner` needs `next-themes`) but with `forcedTheme="light"`. No `.dark` CSS block, no `dark:` classes, no theme toggle. Every colour still comes from tokens; never hard-code `bg-white` or `text-black`.
+- **Theme:** `next-themes` with `attribute="class" defaultTheme="light" enableSystem={false}`. The `.dark` block uses the **shadcn zinc dark defaults** (neutral; `--primary` near-white, `--primary-foreground` near-black); the status tokens get slightly adjusted dark values. Every colour comes from tokens; never hard-code `bg-white` or `text-black`, and avoid `dark:` classes in our components (tokens handle it).
+- **Theme toggle (keep it simple):** one icon button, `ThemeToggle` (`components/layout/theme-toggle.tsx`, `data-testid="theme-toggle"`). It shows `Moon` in light mode and `Sun` in dark mode, `variant="ghost" size="icon"`, with `aria-label="Switch to dark mode"` or `"Switch to light mode"`. Clicking it flips light ↔ dark. There is no dropdown and no System option.
+  - **Desktop:** in the topbar, at the right end.
+  - **Mobile:** on the More page as a ListCard row "Dark mode" with a `Switch`.
 - **Motion:** 150–200 ms `ease-out` for hover and press; dialogs and sheets use shadcn defaults. Wrap custom animation in `motion-safe:`.
 
 ## 2. Status tokens (add to `app/globals.css` in Sprint 0.2)

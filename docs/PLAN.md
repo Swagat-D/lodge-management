@@ -14,7 +14,7 @@ It is built by AI agents in Cursor, one sprint at a time. Each sprint is a preci
 |---|---|
 | Scope | Single lodge, occupancy only (no billing), no advance reservations (yet) |
 | Stack | Next.js 16.5 (App Router, Cache Components, `proxy.ts`), React 19, TypeScript, Tailwind v4, shadcn/ui |
-| Look | Light mode only; simple, flat and professional like shadcn `dashboard-01`; zinc neutrals with a near-black primary; colour used only for room status; no gradients, blur or dark mode |
+| Look | Light by default (one simple dark-mode toggle); simple, flat and professional like shadcn `dashboard-01`; zinc neutrals with a near-black primary; colour used only for room status; no gradients or blur |
 | Data | MongoDB (Atlas free tier) via Mongoose; tests use mongodb-memory-server |
 | Auth | Small in-house module: bcrypt plus DB-backed httpOnly cookie sessions; roles SUPER_ADMIN / ADMIN / STAFF |
 | Sharing | STAFF logins (no guest data) plus revocable, expiring public board links |

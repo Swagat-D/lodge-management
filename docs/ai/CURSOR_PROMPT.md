@@ -54,7 +54,7 @@ STEP 2 — Verify (loop until green)
 STEP 3 — UI QA (UI sprints only)
 - Open the screenshots this sprint produced in e2e/__screenshots__/{mobile,tablet,desktop}/, with your image tool.
 - Go through docs/ai/05-UI-QA.md item by item. Fix every issue, then run npm run verify again.
-- The 390px screenshots must look like a polished native app, and the 1440px ones like the shadcn dashboard-01 block: light, flat, simple and professional, with no gradients, blur or dark mode.
+- The 390px screenshots must look like a polished native app, and the 1440px ones like the shadcn dashboard-01 block: light by default, flat, simple and professional, with no gradients or blur (dark mode is plain neutral).
 
 STEP 4 — Finish
 - Confirm every item in the sprint's "Acceptance checklist" is true.

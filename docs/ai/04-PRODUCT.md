@@ -12,7 +12,7 @@ A calm, fast **room board** for a small lodge. You can see at a glance which roo
 4. **Speed over features.** Fewer fields, smart defaults (check-in = now, check-out = tomorrow at checkout time, ID type remembered), and no confirmation for safe actions.
 5. **Privacy by construction.** Guest data never reaches people who shouldn't see it (01-RULES §4).
 6. **Forgiving.** Mistakes are reversible: cancel a stay, move a room, edit a guest. Only check-out and archive ask for confirmation.
-7. **Quiet visual design.** Light mode, white surfaces, zinc neutrals, near-black primary buttons, no gradients. Status colours are used only for status. The reference is shadcn `dashboard-01`.
+7. **Quiet visual design.** Light mode by default (a simple dark toggle exists), white surfaces, zinc neutrals, near-black primary buttons, no gradients. Status colours are used only for status. The reference is shadcn `dashboard-01`.
 
 ## 3. Personas & jobs
 | Persona | Device | Top jobs (in order) |
@@ -37,7 +37,7 @@ A calm, fast **room board** for a small lodge. You can see at a glance which roo
 - **Front desk**: Stays (ADMIN+)
 - **Insights**: Reports
 - **Setup**: Layout · Users · Settings · Audit log (ADMIN+)
-- Footer: user menu (profile, install app, log out)
+- Footer: user menu (profile, install app, log out). The theme toggle is an icon button in the topbar.
 
 ### App mode (<768px): bottom tab bar
 | Role | Tabs |
@@ -45,7 +45,7 @@ A calm, fast **room board** for a small lodge. You can see at a glance which roo
 | SUPER_ADMIN / ADMIN | **Home** · **Stays** · **＋ (Check-in FAB)** · **Reports** · **More** |
 | STAFF | **Home** · **Reports** · **More** |
 
-**More** is a full page (`/more`) with grouped list rows: Setup (Layout, Users, Settings, Audit log; ADMIN+), App (Install app, Help), Account (name/role card, Log out).
+**More** is a full page (`/more`) with grouped list rows: Setup (Layout, Users, Settings, Audit log; ADMIN+), App (Dark mode switch, Install app, Help), Account (name/role card, Log out).
 
 ### Routes
 `/dashboard` (Home) · `/stays` · `/rooms/[id]` · `/reports` · `/layout-manager` · `/users` · `/settings` · `/audit` · `/more` · `/login` · `/share/[token]` · `/offline`

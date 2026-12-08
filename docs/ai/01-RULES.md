@@ -4,8 +4,8 @@ Breaking any rule below counts as a failed sprint, even if `verify` passes.
 
 ## 1. Stack (fixed: do not add alternatives)
 - Next.js **16.5** App Router, React 19, TypeScript strict, Tailwind CSS v4.
-- UI: **shadcn/ui** components in `components/ui/`, `lucide-react` icons, `sonner` toasts, `vaul` drawer (through shadcn `drawer`), `next-themes` (only because shadcn `sonner` needs it, with `forcedTheme="light"`).
-- **Visual style:** light mode only, flat and professional, like shadcn `dashboard-01`. No gradients, no `backdrop-blur`, no dark mode, no theme toggle, no indigo/colour accents (see 02-DESIGN §0).
+- UI: **shadcn/ui** components in `components/ui/`, `lucide-react` icons, `sonner` toasts, `vaul` drawer (through shadcn `drawer`), `next-themes` (default light, no system option; one simple toggle).
+- **Visual style:** light mode by default, flat and professional, like shadcn `dashboard-01`. A simple neutral dark mode exists behind one toggle. No gradients, no `backdrop-blur`, no indigo/colour accents (see 02-DESIGN §0).
 - Forms: `react-hook-form` + `@hookform/resolvers/zod` + `zod`.
 - DB: **MongoDB via `mongoose`**. No Prisma, no Drizzle, no raw `mongodb` driver calls outside `lib/db`.
 - Dates: `date-fns` + `@date-fns/tz`. No moment, no dayjs, no luxon.
