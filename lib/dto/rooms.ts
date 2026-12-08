@@ -30,25 +30,6 @@ export type MoveTargetRoom = {
   floorLevel: number;
 };
 
-export type DashboardTempRoom = (AdminRoomView | RestrictedRoomView) & {
-  floorName: string;
-};
-
-export type DashboardTempFloor = {
-  id: string;
-  name: string;
-  level: number;
-  rooms: DashboardTempRoom[];
-};
-
-export type DashboardTempData = {
-  mode: "full" | "restricted";
-  timezone: string;
-  checkoutTime: string;
-  lodgeName: string;
-  floors: DashboardTempFloor[];
-};
-
 type RoomSource = {
   _id: unknown;
   number: string;
@@ -59,26 +40,35 @@ type RoomSource = {
   maintenanceNote?: string;
 };
 
+type GuestSource = {
+  _id: unknown;
+  fullName: string;
+  phone: string;
+  email?: string;
+  gender?: Gender;
+  age?: number;
+  idType: IdType;
+  idNumber: string;
+  address?: string;
+  nationality?: string;
+  isPrimary: boolean;
+};
+
+/** Full active stay (admin) or guestCount-only stay (restricted aggregation). */
 type ActiveStaySource = {
   _id: unknown;
-  checkInAt: Date;
   expectedCheckOutAt: Date;
-  guests: Array<{
-    _id: unknown;
-    fullName: string;
-    phone: string;
-    email?: string;
-    gender?: Gender;
-    age?: number;
-    idType: IdType;
-    idNumber: string;
-    address?: string;
-    nationality?: string;
-    isPrimary: boolean;
-  }>;
+  checkInAt?: Date;
+  guests?: GuestSource[];
+  guestCount?: number;
   purpose?: string;
   notes?: string;
 };
+
+function stayGuestCount(activeStay: ActiveStaySource): number {
+  if (typeof activeStay.guestCount === "number") return activeStay.guestCount;
+  return activeStay.guests?.length ?? 0;
+}
 
 export function toRestrictedRoomView(
   room: RoomSource,
@@ -102,7 +92,7 @@ export function toRestrictedRoomView(
     type: room.type,
     capacity: room.capacity,
     status,
-    guestCount: activeStay ? activeStay.guests.length : 0,
+    guestCount: activeStay ? stayGuestCount(activeStay) : 0,
     expectedCheckOutAt: activeStay ? toIso(activeStay.expectedCheckOutAt) : null,
     isUnderMaintenance: room.isUnderMaintenance,
     maintenanceNote: room.maintenanceNote ?? null,
@@ -116,6 +106,18 @@ export function toAdminRoomView(
   tz: string,
 ): AdminRoomView {
   const restricted = toRestrictedRoomView(room, activeStay, now, tz);
+  const stayForView =
+    activeStay && activeStay.checkInAt && activeStay.guests
+      ? {
+          _id: activeStay._id,
+          checkInAt: activeStay.checkInAt,
+          expectedCheckOutAt: activeStay.expectedCheckOutAt,
+          guests: activeStay.guests,
+          purpose: activeStay.purpose,
+          notes: activeStay.notes,
+        }
+      : null;
+
   return {
     id: restricted.id,
     number: restricted.number,
@@ -127,6 +129,6 @@ export function toAdminRoomView(
     expectedCheckOutAt: restricted.expectedCheckOutAt,
     isUnderMaintenance: restricted.isUnderMaintenance,
     maintenanceNote: restricted.maintenanceNote,
-    stay: activeStay ? toActiveStayView(activeStay) : null,
+    stay: stayForView ? toActiveStayView(stayForView) : null,
   };
 }

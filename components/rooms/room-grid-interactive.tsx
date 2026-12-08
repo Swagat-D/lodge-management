@@ -1,29 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { AdminRoomView, DashboardTempData, DashboardTempRoom } from "@/lib/dto/rooms";
+import { useState } from "react";
+import type { DashboardData } from "@/lib/dto/dashboard";
+import type { AdminRoomView, RestrictedRoomView } from "@/lib/dto/rooms";
 import { RoomCard } from "@/components/dashboard/room-card";
-import { RoomSheet } from "@/components/rooms/room-sheet";
+import { RoomSheet, type RoomSheetRoom } from "@/components/rooms/room-sheet";
 
 type RoomGridInteractiveProps = {
-  data: DashboardTempData;
+  data: DashboardData;
+  checkoutTime: string;
 };
 
-function isAdminRoom(room: DashboardTempRoom): room is AdminRoomView & { floorName: string } {
+function isAdminRoom(room: AdminRoomView | RestrictedRoomView): room is AdminRoomView {
   return "stay" in room;
 }
 
-export function RoomGridInteractive({ data }: RoomGridInteractiveProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+function findRoomWithFloor(
+  floors: DashboardData["floors"],
+  selectedId: string | null,
+): RoomSheetRoom | null {
+  if (!selectedId) return null;
+  for (const floor of floors) {
+    const room = floor.rooms.find((item) => item.id === selectedId);
+    if (room) return { ...room, floorName: floor.name };
+  }
+  return null;
+}
 
-  const selected = useMemo(() => {
-    if (!selectedId) return null;
-    for (const floor of data.floors) {
-      const room = floor.rooms.find((item) => item.id === selectedId);
-      if (room) return room;
-    }
-    return null;
-  }, [data.floors, selectedId]);
+export function RoomGridInteractive({ data, checkoutTime }: RoomGridInteractiveProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = findRoomWithFloor(data.floors, selectedId);
 
   return (
     <div className="space-y-8">
@@ -66,7 +72,7 @@ export function RoomGridInteractive({ data }: RoomGridInteractiveProps) {
         mode={data.mode}
         room={selected}
         timezone={data.timezone}
-        checkoutTime={data.checkoutTime}
+        checkoutTime={checkoutTime}
       />
     </div>
   );

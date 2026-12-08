@@ -1,12 +1,12 @@
 import { Suspense } from "react";
+import { getDashboardForViewer } from "@/lib/queries/dashboard";
 import { getDashboardHomeData } from "@/lib/queries/onboarding";
-import { getDashboardTemp } from "@/lib/queries/rooms";
 import { DashboardHome } from "@/components/onboarding/dashboard-home";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function DashboardContent() {
   const data = await getDashboardHomeData();
-  const board = data.roomCount > 0 ? await getDashboardTemp() : null;
+  const board = data.roomCount > 0 ? await getDashboardForViewer() : null;
   return <DashboardHome data={data} board={board} />;
 }
 
