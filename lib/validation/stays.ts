@@ -8,12 +8,13 @@ export const guestSchema = z.object({
   fullName: z.string().trim().min(1).max(100),
   phone: z
     .string()
+    .max(30)
     .transform((value) => value.replace(/[\s-]/g, ""))
     .refine((value) => /^\+?\d{7,15}$/.test(value), {
       message: "Enter a valid phone number",
     }),
   email: z
-    .union([z.string().email(), z.literal("")])
+    .union([z.string().email().max(254), z.literal("")])
     .optional()
     .transform((value) => (value === "" || value === undefined ? undefined : value)),
   gender: z.enum(GENDERS).optional(),

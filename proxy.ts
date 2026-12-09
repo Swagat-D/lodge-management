@@ -18,6 +18,13 @@ function withSecurityHeaders(response: NextResponse, pathname: string): NextResp
     "Referrer-Policy",
     pathname.startsWith("/share/") ? "no-referrer" : "strict-origin-when-cross-origin",
   );
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (process.env.NODE_ENV === "production" && process.env.E2E !== "1") {
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=63072000; includeSubDomains; preload",
+    );
+  }
   return response;
 }
 

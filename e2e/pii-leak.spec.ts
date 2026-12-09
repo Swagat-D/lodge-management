@@ -54,7 +54,7 @@ test.describe("pii leak staff", () => {
 
   test("forbidden pages for staff", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
-    for (const path of ["/stays", "/users", "/layout-manager"]) {
+    for (const path of ["/stays", "/users", "/layout-manager", "/audit", "/settings"]) {
       const getBodies = collectBodies(page);
       await page.goto(path);
       await expect(page.getByText("You don't have access to this page")).toBeVisible();
@@ -74,6 +74,12 @@ test.describe("pii leak staff", () => {
     const bodies = await getBodies();
     await expectNoPii(`${html}\n${bodies}`);
   });
+
+  test("staff guest export is 403", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    const response = await page.request.get("/api/export?type=guests&format=csv&preset=this-month");
+    expect(response.status()).toBe(403);
+  });
 });
 
 test.describe("pii leak public share", () => {
@@ -92,8 +98,14 @@ test.describe("pii leak public share", () => {
     const getBodies = collectBodies(guestPage);
     await guestPage.goto(url);
     await expect(guestPage.getByTestId("share-board")).toBeVisible();
-    const html = await guestPage.content();
-    const bodies = await getBodies();
+    let html = await guestPage.content();
+    let bodies = await getBodies();
+    await expectNoPii(`${html}\n${bodies}`);
+
+    await guestPage.goto(`${url}?tv=1`);
+    await expect(guestPage.getByTestId("share-board-tv")).toBeVisible();
+    html = await guestPage.content();
+    bodies = await getBodies();
     await expectNoPii(`${html}\n${bodies}`);
     await guest.close();
   });

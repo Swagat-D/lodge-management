@@ -17,8 +17,12 @@ export const settingsSchema = z.object({
   timezone: z
     .string()
     .min(1)
+    .max(64)
     .refine((value) => isValidTimeZone(value), { message: "Invalid timezone" }),
-  checkoutTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM (24-hour)"),
+  checkoutTime: z
+    .string()
+    .max(5)
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM (24-hour)"),
 });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;

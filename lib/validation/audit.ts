@@ -16,7 +16,7 @@ const datePresets = ["today", "last-7", "last-30", "custom"] as const;
 
 export const auditSearchSchema = z.object({
   category: z.enum(categories).default("all"),
-  actorId: z.string().optional(),
+  actorId: z.string().max(40).optional(),
   range: z.enum(datePresets).default("last-30"),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),

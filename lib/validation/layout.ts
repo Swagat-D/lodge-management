@@ -19,7 +19,7 @@ export const archiveFloorSchema = z.object({
 });
 
 export const reorderFloorsSchema = z.object({
-  orderedIds: z.array(objectIdSchema),
+  orderedIds: z.array(objectIdSchema).max(200),
 });
 
 const amenitiesSchema = z.array(z.string().max(30)).max(20).default([]);
