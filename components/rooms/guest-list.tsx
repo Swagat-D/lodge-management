@@ -13,80 +13,95 @@ type GuestListProps = {
   readOnly?: boolean;
 };
 
+function idTypeLabel(idType: string): string {
+  const words = idType.replaceAll("_", " ").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Guests of one stay as rows in a single card: name, phone, masked ID with a reveal toggle. */
 export function GuestList({ guests, onEdit, onRemove, readOnly }: GuestListProps) {
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
 
   return (
-    <ul className="space-y-2">
+    <ul className="bg-card divide-border divide-y overflow-hidden rounded-xl border">
       {guests.map((guest) => {
         const showFull = revealed[guest.id];
         const idDisplay = showFull ? guest.idNumber : maskIdNumber(guest.idNumber);
+        const extra = [
+          guest.age != null ? `Age ${guest.age}` : null,
+          guest.gender ? guest.gender.charAt(0) + guest.gender.slice(1).toLowerCase() : null,
+        ].filter(Boolean);
         return (
-          <li key={guest.id} className="rounded-xl border p-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 space-y-1">
-                <p className="flex items-center gap-1.5 font-medium">
-                  {guest.fullName}
-                  {guest.isPrimary ? (
-                    <Star className="size-3.5 text-amber-600" weight="fill" aria-label="Primary" />
-                  ) : null}
-                </p>
+          <li key={guest.id} className="flex items-start gap-2 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-foreground/90 flex items-center gap-1.5 font-medium">
+                <span className="truncate">{guest.fullName}</span>
+                {guest.isPrimary ? (
+                  <>
+                    <Star className="text-status-due size-3.5 shrink-0" weight="fill" aria-hidden />
+                    <span className="text-muted-foreground text-xs font-normal">Primary</span>
+                  </>
+                ) : null}
+              </p>
+              <div className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm">
                 <a
                   href={`tel:${guest.phone}`}
-                  className="text-muted-foreground inline-flex min-h-11 items-center text-sm underline-offset-2 hover:underline"
+                  className="hover:text-foreground inline-flex min-h-11 items-center tabular-nums underline-offset-2 hover:underline"
                 >
                   {guest.phone}
                 </a>
-                <p className="text-muted-foreground text-sm">
-                  {guest.idType.replaceAll("_", " ")} · {idDisplay}{" "}
+                <span aria-hidden className="hidden sm:inline">
+                  ·
+                </span>
+                <span className="flex basis-full items-center gap-x-1.5 sm:basis-auto">
+                  <span className="tabular-nums">
+                    {idTypeLabel(guest.idType)} {idDisplay}
+                  </span>
                   <button
                     type="button"
-                    className="text-foreground underline-offset-2 hover:underline"
-                    data-qa-inline
+                    aria-pressed={Boolean(showFull)}
+                    aria-label={`${showFull ? "Hide" : "Show"} ID number for ${guest.fullName}`}
+                    className="text-brand focus-visible:ring-ring/50 -mx-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 text-sm font-medium outline-none hover:underline focus-visible:ring-3"
                     onClick={() =>
                       setRevealed((prev) => ({ ...prev, [guest.id]: !prev[guest.id] }))
                     }
                   >
                     {showFull ? "Hide" : "Show"}
                   </button>
-                </p>
-                {guest.age != null || guest.gender ? (
-                  <p className="text-muted-foreground text-sm">
-                    {[guest.age != null ? `Age ${guest.age}` : null, guest.gender?.toLowerCase()]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                ) : null}
+                </span>
               </div>
-              {!readOnly ? (
-                <div className="flex shrink-0 gap-1">
-                  {onEdit ? (
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="size-11"
-                      aria-label={`Edit ${guest.fullName}`}
-                      onClick={() => onEdit(guest)}
-                    >
-                      <PencilSimple className="size-4" />
-                    </Button>
-                  ) : null}
-                  {onRemove ? (
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="size-11"
-                      aria-label={`Remove ${guest.fullName}`}
-                      onClick={() => onRemove(guest)}
-                    >
-                      <Trash className="size-4" />
-                    </Button>
-                  ) : null}
-                </div>
+              {extra.length > 0 ? (
+                <p className="text-muted-foreground/80 text-xs">{extra.join(" · ")}</p>
               ) : null}
             </div>
+            {!readOnly ? (
+              <div className="-mr-2 flex shrink-0">
+                {onEdit ? (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="text-muted-foreground size-11"
+                    aria-label={`Edit ${guest.fullName}`}
+                    onClick={() => onEdit(guest)}
+                  >
+                    <PencilSimple className="size-4" />
+                  </Button>
+                ) : null}
+                {onRemove ? (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="text-muted-foreground size-11"
+                    aria-label={`Remove ${guest.fullName}`}
+                    onClick={() => onRemove(guest)}
+                  >
+                    <Trash className="size-4" />
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
           </li>
         );
       })}

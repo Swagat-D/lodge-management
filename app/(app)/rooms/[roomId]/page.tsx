@@ -7,13 +7,13 @@ type RoomPageProps = {
   params: Promise<{ roomId: string }>;
 };
 
-async function RoomContent({ roomId }: { roomId: string }) {
+async function RoomContent({ params }: { params: RoomPageProps["params"] }) {
+  const { roomId } = await params;
   const data = await getRoomPage(roomId);
   return <RoomDetailScreen data={data} />;
 }
 
-export default async function RoomPage({ params }: RoomPageProps) {
-  const { roomId } = await params;
+export default function RoomPage({ params }: RoomPageProps) {
   return (
     <Suspense
       fallback={
@@ -24,7 +24,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
         </div>
       }
     >
-      <RoomContent roomId={roomId} />
+      <RoomContent params={params} />
     </Suspense>
   );
 }

@@ -25,6 +25,10 @@ import {
 import { getSettings } from "@/lib/services/settings";
 import { staySearchSchema, type StaySearchInput } from "@/lib/validation/stays";
 import { toId } from "@/lib/db/serialize";
+import type { Types } from "mongoose";
+import { TZDate } from "@date-fns/tz";
+import { startOfYear } from "date-fns";
+import { nightsOfStay } from "@/lib/reports/occupancy";
 
 export type { FloorOption };
 
@@ -44,6 +48,49 @@ export type StaysPageData = {
   generatedAt: string;
 };
 
+/** This calendar year (lodge time zone), cancelled stays left out. */
+export type RoomYearStats = {
+  staysThisYear: number;
+  nightsThisYear: number;
+  lastGuestName: string | null;
+};
+
+async function getRoomYearStats(
+  roomId: Types.ObjectId,
+  now: Date,
+  tz: string,
+): Promise<RoomYearStats> {
+  const yearStart = new Date(startOfYear(new TZDate(now, tz)).getTime());
+  const [stays, last] = await Promise.all([
+    Stay.find({ roomId, status: { $ne: "CANCELLED" }, checkInAt: { $gte: yearStart } })
+      .select("status checkInAt checkOutAt")
+      .lean()
+      .exec(),
+    Stay.findOne({ roomId, status: "CHECKED_OUT" })
+      .sort({ checkOutAt: -1 })
+      .select("guests.fullName guests.isPrimary")
+      .lean()
+      .exec(),
+  ]);
+  const yearStartYmd = new TZDate(yearStart, tz).toISOString().slice(0, 10);
+  const nightsThisYear = stays.reduce(
+    (sum, stay) =>
+      sum +
+      nightsOfStay(
+        { status: stay.status, checkInAt: stay.checkInAt, checkOutAt: stay.checkOutAt ?? null },
+        now,
+        tz,
+      ).filter((day) => day >= yearStartYmd).length,
+    0,
+  );
+  const primary = last?.guests?.find((guest) => guest.isPrimary) ?? last?.guests?.[0];
+  return {
+    staysThisYear: stays.length,
+    nightsThisYear,
+    lastGuestName: primary?.fullName ?? null,
+  };
+}
+
 export type RoomPageData =
   | {
       mode: "full";
@@ -56,6 +103,8 @@ export type RoomPageData =
         pageSize: number;
         timeline: StayTimelineItem[];
       };
+      stats: RoomYearStats;
+      generatedAt: string;
     }
   | {
       mode: "restricted";
@@ -137,7 +186,10 @@ export async function getRoomPage(roomId: string, historyPage = 1): Promise<Room
 
   if (can(user.role, "guest:read")) {
     const view = toAdminRoomView(room, activeStay, now, tz);
-    const history = await listStaysForRoom(roomId, { page: historyPage, pageSize: 10 });
+    const [history, stats] = await Promise.all([
+      listStaysForRoom(roomId, { page: historyPage, pageSize: 10 }),
+      getRoomYearStats(room._id, now, tz),
+    ]);
     return {
       mode: "full",
       room: {
@@ -152,6 +204,8 @@ export async function getRoomPage(roomId: string, historyPage = 1): Promise<Room
         pageSize: history.pageSize,
         timeline: history.timeline,
       },
+      stats,
+      generatedAt: now.toISOString(),
     };
   }
 
