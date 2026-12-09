@@ -27,6 +27,8 @@ export type ListAuditInput = {
   page: number;
   pageSize: number;
   action?: AuditAction;
+  /** Filter by any of these actions (category chips). Ignored when `action` is set. */
+  actions?: AuditAction[];
   actorId?: string;
   from?: Date;
   to?: Date;
@@ -35,7 +37,11 @@ export type ListAuditInput = {
 export async function listAudit(input: ListAuditInput) {
   await connectDB();
   const filter: Record<string, unknown> = {};
-  if (input.action) filter.action = input.action;
+  if (input.action) {
+    filter.action = input.action;
+  } else if (input.actions && input.actions.length > 0) {
+    filter.action = { $in: input.actions };
+  }
   if (input.actorId) filter.actorId = input.actorId;
   if (input.from || input.to) {
     filter.createdAt = {

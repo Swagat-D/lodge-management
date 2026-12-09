@@ -52,7 +52,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] **Milestone M7 demo**
 
 ## M8 — Launch · `sprints/M8-launch/`
-- [ ] 8.1 Audit log — `8.1-audit-log.md`
+- [x] 8.1 Audit log — `8.1-audit-log.md`
 - [ ] 8.2 Quality pass (a11y, responsive, security) — `8.2-quality-pass.md`
 - [ ] 8.3 Deployment docs & smoke tests — `8.3-deploy.md`
 - [ ] **Milestone M8 demo**

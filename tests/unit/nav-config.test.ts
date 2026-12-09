@@ -19,9 +19,8 @@ describe("nav-config", () => {
   it("ready filtering hides unfinished sidebar items", () => {
     const admin = navForRole("ADMIN");
     const keys = admin.groups.flatMap((g) => g.items.map((i) => i.key));
-    // Reports ships as a coming-soon page and is listed (product decision, Dec 2026).
-    expect(keys).toEqual(["dashboard", "stays", "reports", "layout", "users", "settings"]);
-    expect(keys).not.toContain("audit");
+    // Audit log ships in M8.1 (product decision, Dec 2026).
+    expect(keys).toEqual(["dashboard", "stays", "reports", "layout", "users", "settings", "audit"]);
   });
 
   it("staff sidebar shows the board and reports only", () => {
@@ -31,10 +30,12 @@ describe("nav-config", () => {
 
   it("moreItems for staff are empty in the Setup group", () => {
     expect(navForRole("STAFF").moreItems).toEqual([]);
+    // Audit is ready for ADMIN+ (product decision, Dec 2026).
     expect(navForRole("ADMIN").moreItems.map((i) => i.key)).toEqual([
       "layout",
       "users",
       "settings",
+      "audit",
     ]);
   });
 

@@ -88,7 +88,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/audit",
         icon: "audit",
         permission: "audit:read",
-        ready: false,
+        ready: true,
       },
     ],
   },
