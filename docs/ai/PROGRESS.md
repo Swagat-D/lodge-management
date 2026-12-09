@@ -47,7 +47,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] **Milestone M6 demo**
 
 ## M7 — Mobile app (PWA) · `sprints/M7-mobile-app/`
-- [ ] 7.1 PWA: install, icons, service worker, offline — `7.1-pwa-install-offline.md`
+- [x] 7.1 PWA: install, icons, service worker, offline — `7.1-pwa-install-offline.md`
 - [ ] 7.2 Mobile polish & journey tests — `7.2-mobile-polish-and-journeys.md`
 - [ ] **Milestone M7 demo**
 
@@ -87,3 +87,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 6.2: Replaced Coming soon with KPIs/charts/register; UI-QA: chart SVGs exempt, SidebarInset min-w-0, table scroll regions keyboard-focusable. UI-QA: passed (4 fixes).
 - 6.3: CSV/XLSX export route; proxy lets /api/* enforce JSON 401 instead of login redirect.
 - M6 demo: e2e/milestones/m6.spec.ts covers last-month Excel sheets + room-nights match, mobile this-year + export sheet, staff occupancy 200 / guests 403.
+- 7.1: Manifest + hand-written SW (static only) + offline page/banner + install entry; sharp added as devDependency for icon generation.

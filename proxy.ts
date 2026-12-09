@@ -2,8 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
 function isPublicPath(pathname: string): boolean {
-  if (pathname === "/login" || pathname === "/design") return true;
+  if (pathname === "/login" || pathname === "/design" || pathname === "/offline") return true;
   if (pathname.startsWith("/share/")) return true;
+  if (pathname === "/manifest.webmanifest" || pathname === "/sw.js") return true;
+  if (pathname.startsWith("/icons/")) return true;
   // API routes enforce auth themselves (401 JSON), so the proxy must not HTML-redirect them.
   if (pathname.startsWith("/api/")) return true;
   return false;

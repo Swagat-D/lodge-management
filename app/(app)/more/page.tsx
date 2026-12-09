@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { logoutAction } from "@/lib/actions/auth";
 import { requireUser } from "@/lib/auth/guards";
+import { InstallApp } from "@/components/pwa/install-app";
 import { navForRole } from "@/components/shell/nav-config";
 import { Page } from "@/components/shell/page";
 import { ListCard, ListGroup } from "@/components/shell/list-card";
@@ -55,6 +56,9 @@ async function MoreContent() {
         <MoreSetupLinks items={moreItems} />
 
         <ListGroup label="App">
+          <Suspense fallback={null}>
+            <InstallApp />
+          </Suspense>
           <MoreThemeControl />
         </ListGroup>
 

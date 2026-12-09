@@ -250,3 +250,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (display-mode: standalone) {
+  [data-testid="app-header"],
+  [data-testid="bottom-tab-bar"] {
+    user-select: none;
+  }
+}

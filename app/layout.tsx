@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { OfflineBanner } from "@/components/pwa/offline-banner";
+import { SwRegister } from "@/components/pwa/sw-register";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -22,6 +24,15 @@ export const metadata: Metadata = {
     template: "%s · Lodge Manager",
   },
   description: "Lodge room and guest management",
+  appleWebApp: {
+    capable: true,
+    title: "Lodge",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -41,7 +52,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${uiSans.variable} ${displayFace.variable} h-full antialiased`}
     >
       <body className="bg-background text-foreground min-h-dvh font-sans antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          <OfflineBanner />
+          {children}
+        </Providers>
+        <SwRegister />
       </body>
     </html>
   );

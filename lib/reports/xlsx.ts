@@ -37,7 +37,7 @@ export async function toXlsxBuffer(doc: ExportDoc): Promise<Buffer> {
     });
 
     for (const row of sheet.rows) {
-      const values = row.map((cell, index) => {
+      const values = row.map((cell) => {
         if (typeof cell === "number") return cell;
         return cell ?? "";
       });

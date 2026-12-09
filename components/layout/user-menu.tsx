@@ -1,9 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
+import { Suspense, useTransition } from "react";
 import { SignOut } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { logoutAction } from "@/lib/actions/auth";
+import { InstallApp } from "@/components/pwa/install-app";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -62,6 +63,9 @@ export function UserMenu({ name, email, role, compact = false }: UserMenuProps) 
           <p className="text-muted-foreground text-xs">{role.replaceAll("_", " ")}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <Suspense fallback={null}>
+          <InstallApp variant="menu" />
+        </Suspense>
         <DropdownMenuItem
           variant="destructive"
           data-testid="logout-button"

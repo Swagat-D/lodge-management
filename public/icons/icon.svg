@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lodge">
+  <rect width="512" height="512" rx="96" fill="#18181b"/>
+  <g fill="#ffffff" transform="translate(96 128)">
+    <path d="M40 200h240v32H40zm24-24h192c8.8 0 16-7.2 16-16V96c0-26.5-21.5-48-48-48H96C69.5 48 48 69.5 48 96v64c0 8.8 7.2 16 16 16zm16-112h160c8.8 0 16 7.2 16 16v48H64v-48c0-8.8 7.2-16 16-16z"/>
+    <rect x="72" y="232" width="24" height="40" rx="4"/>
+    <rect x="224" y="232" width="24" height="40" rx="4"/>
+  </g>
+</svg>

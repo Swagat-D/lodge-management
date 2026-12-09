@@ -18,6 +18,15 @@ export function useAction<I, O, TFieldValues extends FieldValues = FieldValues>(
   const [isPending, startTransition] = useTransition();
 
   function run(input: I): Promise<ActionResult<O>> {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      const result: ActionResult<O> = {
+        ok: false,
+        code: "VALIDATION",
+        error: "You're offline.",
+      };
+      toast.error(result.error);
+      return Promise.resolve(result);
+    }
     return new Promise((resolve) => {
       startTransition(() => {
         void action(input).then((result) => {
