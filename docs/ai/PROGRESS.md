@@ -54,7 +54,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 ## M8 — Launch · `sprints/M8-launch/`
 - [x] 8.1 Audit log — `8.1-audit-log.md`
 - [x] 8.2 Quality pass (a11y, responsive, security) — `8.2-quality-pass.md`
-- [ ] 8.3 Deployment docs & smoke tests — `8.3-deploy.md`
+- [x] 8.3 Deployment docs & smoke tests — `8.3-deploy.md`
 - [ ] **Milestone M8 demo**
 
 ## Notes
@@ -92,3 +92,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - M7 demo: e2e/milestones/m7.spec.ts covers manifest+SW ready, offline→online, no private cache, J1–J6 on mobile.
 - 8.1: Audit T2 table+timeline; listAudit actions[] filter; nav audit ready. UI-QA: passed (1 fix: empty timeline needs activity).
 - 8.2: a11y/responsive/security sweeps; Permissions-Policy+HSTS; zod maxes; global-error. CSP skipped (would break next-themes inline). UI-QA: passed (0 visual fixes).
+- 8.3: README/DEPLOYMENT/USER_GUIDE; /api/health; create-superadmin; seed production guard; e2e:smoke (not run against live).

@@ -1,10 +1,12 @@
 import { connectDB } from "@/lib/db/connect";
 import { getEnv } from "@/lib/env";
+import { assertSeedAllowed } from "@/lib/seed/assert-seed-allowed";
 import { SEED_PASSWORD, SEED_USERS } from "@/lib/seed/data";
 import { seedDatabase } from "@/lib/seed";
 import mongoose from "mongoose";
 
 async function main() {
+  assertSeedAllowed(process.env, process.argv);
   await connectDB();
   const counts = await seedDatabase();
   const env = getEnv();
