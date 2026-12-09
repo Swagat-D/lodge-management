@@ -49,7 +49,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 ## M7 — Mobile app (PWA) · `sprints/M7-mobile-app/`
 - [x] 7.1 PWA: install, icons, service worker, offline — `7.1-pwa-install-offline.md`
 - [x] 7.2 Mobile polish & journey tests — `7.2-mobile-polish-and-journeys.md`
-- [ ] **Milestone M7 demo**
+- [x] **Milestone M7 demo**
 
 ## M8 — Launch · `sprints/M8-launch/`
 - [ ] 8.1 Audit log — `8.1-audit-log.md`
@@ -89,3 +89,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - M6 demo: e2e/milestones/m6.spec.ts covers last-month Excel sheets + room-nights match, mobile this-year + export sheet, staff occupancy 200 / guests 403.
 - 7.1: Manifest + hand-written SW (static only) + offline page/banner + install entry; sharp added as devDependency for icon generation.
 - 7.2: stickyBottomOffset + keyboard-aware StickyActionBar/drawer footer; J1–J6 journeys; mobile-sweep m-* screenshots. UI-QA: passed (3 fixes: tel tap target, More export copy, layout ready selector).
+- M7 demo: e2e/milestones/m7.spec.ts covers manifest+SW ready, offline→online, no private cache, J1–J6 on mobile.
