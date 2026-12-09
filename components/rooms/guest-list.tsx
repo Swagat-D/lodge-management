@@ -33,7 +33,7 @@ export function GuestList({ guests, onEdit, onRemove, readOnly }: GuestListProps
                 </p>
                 <a
                   href={`tel:${guest.phone}`}
-                  className="text-muted-foreground text-sm underline-offset-2 hover:underline"
+                  className="text-muted-foreground inline-flex min-h-11 items-center text-sm underline-offset-2 hover:underline"
                 >
                   {guest.phone}
                 </a>

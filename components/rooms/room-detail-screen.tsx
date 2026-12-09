@@ -128,7 +128,10 @@ export function RoomDetailScreen({ data }: { data: RoomDetailScreenData }) {
       primaryAction={<div className="hidden md:block">{primaryAction}</div>}
     >
       <div className="mb-4 hidden text-sm md:block" data-testid="room-breadcrumb">
-        <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">
+        <Link
+          href="/dashboard"
+          className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center"
+        >
           Dashboard
         </Link>
         <span className="text-muted-foreground px-2">›</span>

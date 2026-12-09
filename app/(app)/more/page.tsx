@@ -89,8 +89,8 @@ async function MoreContent() {
               <AccordionItem value="export">
                 <AccordionTrigger>How do I export reports?</AccordionTrigger>
                 <AccordionContent>
-                  Reports and exports are coming soon. Until then, the Stays list shows every past
-                  stay with date filters.
+                  Open Reports, pick a date range, then use Export to download occupancy, the guest
+                  register, or the stay ledger as Excel or CSV.
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

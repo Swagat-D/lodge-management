@@ -156,3 +156,12 @@ export function titleForPath(pathname: string): string {
 export function isKeyboardOpen(vvHeight: number, innerHeight: number): boolean {
   return vvHeight < innerHeight * 0.75;
 }
+
+/** Keyboard overlap offset for sticky footers (visualViewport). */
+export function stickyBottomOffset(
+  innerHeight: number,
+  vvHeight: number,
+  vvOffsetTop: number,
+): number {
+  return Math.max(0, innerHeight - vvHeight - vvOffsetTop);
+}

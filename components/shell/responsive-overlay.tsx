@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { stickyBottomOffset } from "@/components/shell/nav-config";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   Dialog,
@@ -19,6 +20,32 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
+
+function subscribeViewport(onStoreChange: () => void) {
+  const vv = window.visualViewport;
+  if (!vv) {
+    window.addEventListener("resize", onStoreChange);
+    return () => window.removeEventListener("resize", onStoreChange);
+  }
+  vv.addEventListener("resize", onStoreChange);
+  vv.addEventListener("scroll", onStoreChange);
+  return () => {
+    vv.removeEventListener("resize", onStoreChange);
+    vv.removeEventListener("scroll", onStoreChange);
+  };
+}
+
+function useKeyboardLift(): number {
+  return useSyncExternalStore(
+    subscribeViewport,
+    () => {
+      const vv = window.visualViewport;
+      if (!vv) return 0;
+      return stickyBottomOffset(window.innerHeight, vv.height, vv.offsetTop);
+    },
+    () => 0,
+  );
+}
 
 export type ResponsiveOverlayProps = {
   open: boolean;
@@ -56,6 +83,7 @@ export function ResponsiveOverlay({
   height,
 }: ResponsiveOverlayProps & OverlayVariant) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const keyboardLift = useKeyboardLift();
 
   if (isDesktop) {
     return (
@@ -97,7 +125,10 @@ export function ResponsiveOverlay({
           {children}
         </div>
         {footer ? (
-          <DrawerFooter className="border-border bg-background sticky bottom-0 border-t pt-3 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+          <DrawerFooter
+            className="border-border bg-background sticky bottom-0 border-t pt-3 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+            style={keyboardLift > 0 ? { bottom: keyboardLift } : undefined}
+          >
             {footer}
           </DrawerFooter>
         ) : null}
