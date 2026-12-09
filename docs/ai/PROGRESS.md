@@ -44,7 +44,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] 6.1 Report engine — `6.1-report-engine.md`
 - [x] 6.2 Reports UI — `6.2-reports-ui.md`
 - [x] 6.3 Exports (CSV/XLSX) — `6.3-exports.md`
-- [ ] **Milestone M6 demo**
+- [x] **Milestone M6 demo**
 
 ## M7 — Mobile app (PWA) · `sprints/M7-mobile-app/`
 - [ ] 7.1 PWA: install, icons, service worker, offline — `7.1-pwa-install-offline.md`
@@ -86,3 +86,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 6.1: Pure occupancy engine + ranges with golden fixture (Mar 2026 Asia/Kolkata); reports service aggregation for occupancy/register/ledger.
 - 6.2: Replaced Coming soon with KPIs/charts/register; UI-QA: chart SVGs exempt, SidebarInset min-w-0, table scroll regions keyboard-focusable. UI-QA: passed (4 fixes).
 - 6.3: CSV/XLSX export route; proxy lets /api/* enforce JSON 401 instead of login redirect.
+- M6 demo: e2e/milestones/m6.spec.ts covers last-month Excel sheets + room-nights match, mobile this-year + export sheet, staff occupancy 200 / guests 403.
