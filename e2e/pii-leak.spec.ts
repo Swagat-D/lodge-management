@@ -63,6 +63,17 @@ test.describe("pii leak staff", () => {
       await expectNoPii(`${html}\n${bodies}`);
     }
   });
+
+  test("reports page has no PII for staff", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    const getBodies = collectBodies(page);
+    await page.goto("/reports");
+    await expect(page.getByTestId("reports-page").filter({ visible: true })).toBeVisible();
+    await expect(page.getByTestId("guest-register")).toHaveCount(0);
+    const html = await page.content();
+    const bodies = await getBodies();
+    await expectNoPii(`${html}\n${bodies}`);
+  });
 });
 
 test.describe("pii leak public share", () => {

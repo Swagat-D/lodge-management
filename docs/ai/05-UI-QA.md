@@ -63,4 +63,4 @@ A product designer should never be able to say "this looks AI-generated". Check 
 
 Automate what you can. Add to `runUiQa`:
 - **A.9:** no element whose `src` or `href` is an image of type gif/webp/png larger than 200px **inside `/app` routes** (decorative images); exempt the PWA icons and QR codes.
-- **A.10:** every `svg` icon inside `main` with a width over 32px fails, unless it sits in an empty state (`[data-empty-state]`).
+- **A.10:** every `svg` icon inside `main` with a width over 32px fails, unless it sits in an empty state (`[data-empty-state]`) or a chart surface (`[data-slot=chart]`).

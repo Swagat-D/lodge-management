@@ -50,7 +50,7 @@ export function Page({
         actions={mobileActions}
         below={mobileBelow}
       />
-      <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
+      <div className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:py-6 lg:px-6">
         <div className="hidden md:block">
           <PageHeader
             title={title}
@@ -62,7 +62,7 @@ export function Page({
         </div>
         {belowTitle ? <div className="md:hidden">{belowTitle}</div> : null}
         {toolbar}
-        <div>{children}</div>
+        <div className="min-w-0">{children}</div>
       </div>
       {mobilePrimaryAction ? <MobilePrimary>{mobilePrimaryAction}</MobilePrimary> : null}
     </div>

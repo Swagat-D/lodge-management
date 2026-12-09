@@ -144,6 +144,8 @@ export async function runUiQa(page: Page, opts: RunUiQaOptions = {}) {
     const bad: string[] = [];
     for (const svg of document.querySelectorAll("main svg")) {
       if (svg.closest("[data-empty-state]")) continue;
+      // Recharts surfaces are charts, not icons (product decision, Dec 2026).
+      if (svg.closest("[data-slot='chart']")) continue;
       const style = window.getComputedStyle(svg);
       if (style.display === "none" || style.visibility === "hidden") continue;
       const rect = svg.getBoundingClientRect();

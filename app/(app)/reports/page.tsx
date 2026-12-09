@@ -1,70 +1,41 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { can } from "@/lib/auth/permissions";
-import { requirePagePermission } from "@/lib/auth/guards";
-import { Page } from "@/components/shell/page";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { getReportsPageData } from "@/lib/queries/reports";
+import { ReportsScreen } from "@/components/reports/reports-screen";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Placeholder heights for the ghost occupancy chart (decorative only). */
-const GHOST_BARS = [42, 58, 51, 66, 72, 61, 78, 84, 70, 63, 74, 88];
+type ReportsPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-async function ReportsContent() {
-  const user = await requirePagePermission("report:read");
-  const canSeeStays = can(user.role, "guest:read");
+async function ReportsContent({
+  searchParams,
+}: {
+  searchParams: ReportsPageProps["searchParams"];
+}) {
+  const data = await getReportsPageData(await searchParams);
+  return <ReportsScreen data={data} />;
+}
 
+function ReportsFallback() {
   return (
-    <Page title="Reports" description="Occupancy and stay history over time.">
-      <div className="bg-card relative max-w-3xl overflow-hidden rounded-xl border">
-        <div aria-hidden className="border-b px-5 pt-14 pb-4">
-          <div className="flex h-36 items-end gap-1.5 sm:gap-2">
-            {GHOST_BARS.map((height, index) => (
-              <span
-                key={index}
-                className="hatch bg-paper flex-1 rounded-t-sm border border-b-0 border-dashed"
-                style={{ height: `${height}%` }}
-              />
-            ))}
-          </div>
-          <span className="stamp animate-stamp absolute top-5 right-5 text-xs">Coming soon</span>
-        </div>
-        <div className="space-y-3 px-5 py-5">
-          <h2 className="font-display text-lg font-semibold tracking-tight">
-            Reports are on the way
-          </h2>
-          <ul className="text-muted-foreground space-y-1.5 text-sm">
-            <li>Occupancy by month, year or a custom range</li>
-            <li>Charts of rooms sold and guests in-house</li>
-            <li>Excel and CSV export</li>
-          </ul>
-          {canSeeStays ? (
-            <div className="pt-2">
-              <Link
-                href="/stays?tab=past"
-                className={cn(buttonVariants({ variant: "outline" }), "min-h-11 md:min-h-9")}
-              >
-                Browse past stays meanwhile
-              </Link>
-            </div>
-          ) : null}
-        </div>
+    <div className="space-y-4 p-6">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-4 w-56" />
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
       </div>
-    </Page>
+      <Skeleton className="h-64 w-full" />
+    </div>
   );
 }
 
-export default function ReportsPage() {
+export default function ReportsPage({ searchParams }: ReportsPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="p-6">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="mt-4 h-64 w-full max-w-3xl" />
-        </div>
-      }
-    >
-      <ReportsContent />
+    <Suspense fallback={<ReportsFallback />}>
+      <ReportsContent searchParams={searchParams} />
     </Suspense>
   );
 }
