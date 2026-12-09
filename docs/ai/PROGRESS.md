@@ -55,7 +55,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - [x] 8.1 Audit log — `8.1-audit-log.md`
 - [x] 8.2 Quality pass (a11y, responsive, security) — `8.2-quality-pass.md`
 - [x] 8.3 Deployment docs & smoke tests — `8.3-deploy.md`
-- [ ] **Milestone M8 demo**
+- [x] **Milestone M8 demo**
 
 ## Notes
 <!-- One line per sprint: "1.1: <note>". Use "BLOCKED: ..." if stuck. UI sprints add "UI-QA: passed (n fixes)". -->
@@ -93,3 +93,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - 8.1: Audit T2 table+timeline; listAudit actions[] filter; nav audit ready. UI-QA: passed (1 fix: empty timeline needs activity).
 - 8.2: a11y/responsive/security sweeps; Permissions-Policy+HSTS; zod maxes; global-error. CSP skipped (would break next-themes inline). UI-QA: passed (0 visual fixes).
 - 8.3: README/DEPLOYMENT/USER_GUIDE; /api/health; create-superadmin; seed production guard; e2e:smoke (not run against live).
+- M8 demo: e2e/milestones/m8.spec.ts covers check-in→audit (no PII), security headers+httpOnly cookie, /api/health.
