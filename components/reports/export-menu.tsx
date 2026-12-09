@@ -33,8 +33,8 @@ const ITEMS: ExportItem[] = [
   { label: "Occupancy summary (CSV)", type: "occupancy", format: "csv" },
   { label: "Guest register (Excel)", type: "guests", format: "xlsx", guestsOnly: true },
   { label: "Guest register (CSV)", type: "guests", format: "csv", guestsOnly: true },
-  { label: "Stay ledger (Excel)", type: "ledger", format: "xlsx", guestsOnly: true },
-  { label: "Stay ledger (CSV)", type: "ledger", format: "csv", guestsOnly: true },
+  { label: "Stay ledger (Excel)", type: "stays", format: "xlsx", guestsOnly: true },
+  { label: "Stay ledger (CSV)", type: "stays", format: "csv", guestsOnly: true },
 ];
 
 function exportHref(from: string, to: string, type: string, format: string) {

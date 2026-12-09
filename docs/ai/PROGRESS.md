@@ -43,7 +43,7 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 ## M6 — Reports · `sprints/M6-reports/`
 - [x] 6.1 Report engine — `6.1-report-engine.md`
 - [x] 6.2 Reports UI — `6.2-reports-ui.md`
-- [ ] 6.3 Exports (CSV/XLSX) — `6.3-exports.md`
+- [x] 6.3 Exports (CSV/XLSX) — `6.3-exports.md`
 - [ ] **Milestone M6 demo**
 
 ## M7 — Mobile app (PWA) · `sprints/M7-mobile-app/`
@@ -85,3 +85,4 @@ At the end of a milestone, also do the milestone demo (00-README step 11) and ti
 - M5 demo: e2e/milestones/m5.spec.ts covers desktop Front desk TV create/copy/public board/?tv=1/revoke→expired, mobile staff View only + expectNoPii payloads.
 - 6.1: Pure occupancy engine + ranges with golden fixture (Mar 2026 Asia/Kolkata); reports service aggregation for occupancy/register/ledger.
 - 6.2: Replaced Coming soon with KPIs/charts/register; UI-QA: chart SVGs exempt, SidebarInset min-w-0, table scroll regions keyboard-focusable. UI-QA: passed (4 fixes).
+- 6.3: CSV/XLSX export route; proxy lets /api/* enforce JSON 401 instead of login redirect.

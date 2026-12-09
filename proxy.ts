@@ -4,7 +4,8 @@ import { SESSION_COOKIE } from "@/lib/auth/cookie";
 function isPublicPath(pathname: string): boolean {
   if (pathname === "/login" || pathname === "/design") return true;
   if (pathname.startsWith("/share/")) return true;
-  if (pathname === "/api/test-reset") return true;
+  // API routes enforce auth themselves (401 JSON), so the proxy must not HTML-redirect them.
+  if (pathname.startsWith("/api/")) return true;
   return false;
 }
 
