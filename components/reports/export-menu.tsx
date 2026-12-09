@@ -88,8 +88,9 @@ export function ExportMenu({ from, to, canSeeGuests, mobile = false }: ExportMen
       <DropdownMenuTrigger
         data-testid="export-menu-trigger"
         data-primary-action=""
-        className={cn(buttonVariants({ variant: "outline" }), "gap-1.5")}
+        className={cn(buttonVariants({ variant: "brand" }), "gap-1.5")}
       >
+        <DownloadSimple className="size-4" weight="bold" />
         Export
         <CaretDown className="size-3.5 opacity-70" weight="bold" />
       </DropdownMenuTrigger>

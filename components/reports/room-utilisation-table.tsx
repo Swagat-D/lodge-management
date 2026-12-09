@@ -2,177 +2,98 @@
 
 import { useMemo, useState } from "react";
 import type { RoomBreakdown } from "@/lib/dto/reports";
-import { ListCard } from "@/components/shell/list-card";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
-type SortKey = "roomNumber" | "nights" | "utilisationPct";
+type SortKey = "roomNumber" | "utilisationPct";
 
-type RoomUtilisationTableProps = {
-  rooms: RoomBreakdown[];
-};
+const SORTS: { value: SortKey; label: string }[] = [
+  { value: "utilisationPct", label: "Most booked" },
+  { value: "roomNumber", label: "Room number" },
+];
 
-export function RoomUtilisationTable({ rooms }: RoomUtilisationTableProps) {
+/** Nights each room was occupied in the period, so unused rooms stand out. */
+export function RoomUtilisationTable({ rooms, days }: { rooms: RoomBreakdown[]; days: number }) {
   const [sortKey, setSortKey] = useState<SortKey>("utilisationPct");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [showAll, setShowAll] = useState(false);
 
   const sorted = useMemo(() => {
     const copy = [...rooms];
-    copy.sort((a, b) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
-      if (typeof av === "string" && typeof bv === "string") {
-        const cmp = av.localeCompare(bv, undefined, { numeric: true });
-        return sortDir === "asc" ? cmp : -cmp;
-      }
-      const cmp = Number(av) - Number(bv);
-      return sortDir === "asc" ? cmp : -cmp;
-    });
+    copy.sort((a, b) =>
+      sortKey === "roomNumber"
+        ? a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true })
+        : b.utilisationPct - a.utilisationPct ||
+          a.roomNumber.localeCompare(b.roomNumber, undefined, { numeric: true }),
+    );
     return copy;
-  }, [rooms, sortKey, sortDir]);
+  }, [rooms, sortKey]);
 
-  const visible = showAll ? sorted : sorted.slice(0, 10);
-
-  function toggleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir(key === "roomNumber" ? "asc" : "desc");
-    }
-  }
+  const visible = showAll ? sorted : sorted.slice(0, 12);
 
   return (
-    <div className="bg-card rounded-xl border" data-testid="room-utilisation">
-      <div className="px-4 pt-4 md:px-5">
-        <h2 className="text-sm font-medium">By room</h2>
-        <p className="text-muted-foreground text-xs">Utilisation over the selected range</p>
+    <div className="min-w-0" data-testid="room-utilisation">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-5">
+        <p className="text-muted-foreground text-xs md:text-sm">Nights occupied out of {days}</p>
+        <div className="flex gap-1.5" role="group" aria-label="Sort rooms">
+          {SORTS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              aria-pressed={sortKey === item.value}
+              onClick={() => setSortKey(item.value)}
+              className={cn(
+                "inline-flex h-11 items-center rounded-full border px-3.5 text-[13px] font-medium transition-colors md:h-8 md:px-3",
+                sortKey === item.value
+                  ? "bg-brand/10 text-brand border-transparent"
+                  : "border-border text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-3 space-y-2 px-4 pb-4 md:hidden">
+      <ul className="divide-border divide-y border-t">
         {visible.map((room) => (
-          <ListCard
+          <li
             key={room.roomId}
-            title={`Room ${room.roomNumber}`}
-            subtitle={room.floorName}
-            meta={`${room.nights} nights`}
+            className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 px-4 py-2.5 md:grid-cols-[4rem_8rem_minmax(0,28rem)_1fr] md:px-5"
             data-testid={`room-util-${room.roomNumber}`}
           >
-            <div className="bg-border mt-2 h-1.5 w-full overflow-hidden rounded-full">
+            <span className="font-display text-[15px] font-semibold">{room.roomNumber}</span>
+            <span className="text-muted-foreground hidden truncate text-sm md:block">
+              {room.floorName}
+            </span>
+            <div className="bg-muted h-1.5 overflow-hidden rounded-full">
               <div
-                className="bg-brand h-full rounded-full"
+                className="bg-brand/70 h-full rounded-full"
                 style={{ width: `${Math.min(100, room.utilisationPct)}%` }}
               />
             </div>
-            <p className="text-muted-foreground mt-1 text-xs tabular-nums">
-              {room.utilisationPct.toFixed(1)}%
-            </p>
-          </ListCard>
+            <span className="text-right text-sm tabular-nums">
+              {room.nights}
+              <span className="text-muted-foreground">
+                {room.nights === 1 ? " night · " : " nights · "}
+              </span>
+              {Math.round(room.utilisationPct)}%
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="hidden min-w-0 md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                <SortButton
-                  label="Room"
-                  active={sortKey === "roomNumber"}
-                  dir={sortDir}
-                  onClick={() => toggleSort("roomNumber")}
-                />
-              </TableHead>
-              <TableHead>Floor</TableHead>
-              <TableHead>
-                <SortButton
-                  label="Nights"
-                  active={sortKey === "nights"}
-                  dir={sortDir}
-                  onClick={() => toggleSort("nights")}
-                />
-              </TableHead>
-              <TableHead>
-                <SortButton
-                  label="Utilisation"
-                  active={sortKey === "utilisationPct"}
-                  dir={sortDir}
-                  onClick={() => toggleSort("utilisationPct")}
-                />
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map((room) => (
-              <TableRow key={room.roomId} data-testid={`room-util-${room.roomNumber}`}>
-                <TableCell className="font-medium">{room.roomNumber}</TableCell>
-                <TableCell className="text-muted-foreground">{room.floorName}</TableCell>
-                <TableCell className="tabular-nums">{room.nights}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <div className="bg-border h-1.5 w-24 overflow-hidden rounded-full">
-                      <div
-                        className="bg-brand h-full rounded-full"
-                        style={{ width: `${Math.min(100, room.utilisationPct)}%` }}
-                      />
-                    </div>
-                    <span className="text-sm tabular-nums">{room.utilisationPct.toFixed(1)}%</span>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      {rooms.length > 10 ? (
-        <div className="border-t px-4 py-3 md:px-5">
+      {rooms.length > 12 ? (
+        <div className="border-t px-4 py-2 md:px-5">
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="text-brand"
+            className="text-brand min-h-11 md:min-h-9"
             onClick={() => setShowAll((v) => !v)}
           >
-            {showAll ? "Show top 10" : "Show all"}
+            {showAll ? "Show fewer" : `Show all ${rooms.length} rooms`}
           </Button>
         </div>
       ) : null}
     </div>
-  );
-}
-
-function SortButton({
-  label,
-  active,
-  dir,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  dir: "asc" | "desc";
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "hover:text-foreground inline-flex items-center gap-1",
-        active ? "text-foreground" : "text-muted-foreground",
-      )}
-    >
-      {label}
-      {active ? <span className="text-[10px]">{dir === "asc" ? "↑" : "↓"}</span> : null}
-    </button>
   );
 }

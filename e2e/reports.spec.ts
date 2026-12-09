@@ -41,16 +41,42 @@ test.describe("reports admin", () => {
     const fromStr = from.toISOString().slice(0, 10);
     const toStr = to.toISOString().slice(0, 10);
     await page.goto(`/reports?preset=custom&from=${fromStr}&to=${toStr}`);
-    await expect(page.locator('[data-testid="occupancy-chart"] svg')).toBeVisible();
+    // The occupancy chart was dropped for a plain month-end sheet (product decision, Dec 2026).
+    await expect(visibleTestId(page, "report-kpi-roomNights")).toBeVisible();
   });
 
   test("guest register visible with masked IDs", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.goto("/reports");
     await expect(visibleTestId(page, "guest-register")).toBeVisible();
-    const idCell = page.locator("[data-testid=guest-register] .font-mono").first();
+    const idCell = page
+      .locator("[data-testid=guest-register] .font-mono")
+      .filter({ visible: true })
+      .first();
     await expect(idCell).toBeVisible();
     await expect(idCell).toContainText("****");
+  });
+
+  test("guest register search and status filter", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/reports");
+    await visibleTestId(page, "register-filter-in-house").click();
+    await expect(page).toHaveURL(/gstatus=in-house/);
+    await expect(visibleTestId(page, "guest-register-row-0")).toContainText("In-house");
+    const rows = page.locator('[data-testid^="guest-register-row-"]').filter({ visible: true });
+    await expect(rows.filter({ hasText: "Checked out" })).toHaveCount(0);
+
+    await visibleTestId(page, "guest-register-search").fill("zzzz-no-such-guest");
+    await expect(page).toHaveURL(/q=zzzz-no-such-guest/);
+    await expect(visibleTestId(page, "guest-register")).toContainText("No guests match");
+  });
+
+  test("rooms tab lists every room", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/reports");
+    await visibleTestId(page, "report-tab-rooms").click();
+    await expect(visibleTestId(page, "room-utilisation")).toBeVisible();
+    await expect(page.locator('[data-testid^="room-util-"]').first()).toContainText("nights");
   });
 
   test("a11y and screenshots", async ({ page }) => {

@@ -12,9 +12,7 @@ import { cn } from "@/lib/utils";
 const PRESETS: { value: RangePreset; label: string }[] = [
   { value: "this-month", label: "This month" },
   { value: "last-month", label: "Last month" },
-  { value: "last-30-days", label: "Last 30 days" },
   { value: "this-year", label: "This year" },
-  { value: "last-year", label: "Last year" },
   { value: "custom", label: "Custom" },
 ];
 
@@ -62,8 +60,8 @@ export function RangePicker({ preset, from, to }: RangePickerProps) {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-2" data-testid="range-picker">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:max-w-full md:flex-wrap md:overflow-visible md:px-0">
+    <div className="min-w-0" data-testid="range-picker">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-end md:overflow-visible md:px-0 md:pb-0">
         {PRESETS.map((item) => {
           const active = preset === item.value;
           return (

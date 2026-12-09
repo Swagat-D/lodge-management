@@ -61,7 +61,8 @@ test.describe("M6 milestone demo admin", () => {
     await expect(visibleTestId(page, "reports-page")).toBeVisible();
     await visibleTestId(page, "range-preset-this-year").tap();
     await expect(page).toHaveURL(/preset=this-year/);
-    await expect(page.locator('[data-testid="occupancy-chart"] svg')).toBeVisible();
+    // The occupancy chart was dropped for a plain month-end sheet (product decision, Dec 2026).
+    await expect(visibleTestId(page, "report-kpi-roomNights")).toBeVisible();
 
     await visibleTestId(page, "export-menu-mobile").tap();
     await expect(visibleTestId(page, "export-menu")).toBeVisible();
