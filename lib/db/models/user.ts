@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema } from "mongoose";
 import { ROLES, type Role } from "@/lib/types";
 
 export interface UserDoc {
@@ -55,5 +56,4 @@ userSchema.set("toJSON", {
   },
 });
 
-export const User =
-  (models.User as Model<UserDoc> | undefined) || model<UserDoc>("User", userSchema);
+export const User = defineModel<UserDoc>("User", userSchema);

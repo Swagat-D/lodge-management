@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model, type Types } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema, type Types } from "mongoose";
 import {
   GENDERS,
   ID_TYPES,
@@ -178,5 +179,4 @@ staySchema.index({ checkOutAt: 1 });
 staySchema.index({ status: 1 });
 staySchema.index({ "guests.fullName": "text", "guests.phone": "text" });
 
-export const Stay =
-  (models.Stay as Model<StayDoc> | undefined) || model<StayDoc>("Stay", staySchema);
+export const Stay = defineModel<StayDoc>("Stay", staySchema);

@@ -1,11 +1,13 @@
 "use client";
 
 import { User } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { DashboardData } from "@/lib/dto/dashboard";
 import { STATUS_META } from "@/components/dashboard/status-meta";
 import { LiveClock } from "@/components/share/live-clock";
+import { ShareThemeToggle } from "@/components/share/share-theme-toggle";
+import { readShareTheme, subscribeShareTheme } from "@/lib/client/share-theme";
 import { LodgeSeal } from "@/components/shell/lodge-seal";
 import type { RoomStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -66,6 +68,8 @@ function ShareTile({
 export function ShareBoard({ data, tv = false }: ShareBoardProps) {
   const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
+  // The board's own light/dark choice, independent of the app's theme. Light by default.
+  const theme = useSyncExternalStore(subscribeShareTheme, readShareTheme, () => "light" as const);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -141,7 +145,9 @@ export function ShareBoard({ data, tv = false }: ShareBoardProps) {
   return (
     <div
       data-testid={tv ? "share-board-tv" : "share-board"}
+      style={{ colorScheme: theme }}
       className={cn(
+        theme === "dark" ? "theme-dark" : "theme-light",
         "bg-paper text-foreground flex min-h-dvh flex-col",
         tv ? "h-dvh p-8" : "p-4 md:p-8",
       )}
@@ -170,12 +176,13 @@ export function ShareBoard({ data, tv = false }: ShareBoardProps) {
         </div>
         <div
           className={cn(
-            "text-muted-foreground flex items-center gap-2 tabular-nums",
+            "text-muted-foreground flex items-center gap-2 tabular-nums [&>button]:ml-2",
             tv ? "text-xl" : "text-sm",
           )}
         >
           <span className="bg-status-available size-2 animate-pulse rounded-full motion-reduce:animate-none" />
           <LiveClock timezone={data.timezone} />
+          {!tv ? <ShareThemeToggle /> : null}
         </div>
       </header>
 

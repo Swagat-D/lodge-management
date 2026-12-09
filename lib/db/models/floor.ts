@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema } from "mongoose";
 
 export interface FloorDoc {
   name: string;
@@ -41,5 +42,4 @@ const floorSchema = new Schema<FloorDoc>(
   { timestamps: true },
 );
 
-export const Floor =
-  (models.Floor as Model<FloorDoc> | undefined) || model<FloorDoc>("Floor", floorSchema);
+export const Floor = defineModel<FloorDoc>("Floor", floorSchema);

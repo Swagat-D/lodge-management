@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* .theme-light / .theme-dark let one area (the public share board) pick its own theme. */
+@custom-variant dark (&:is(.dark *, .theme-dark *):not(.theme-light *));
 
 @theme inline {
   --color-background: var(--background);
@@ -61,7 +62,8 @@
  * Stamp & register (see DESIGN.md). Paper ground, ink text, one violet stamp-pad accent.
  * Status colours are text-safe (AA on paper) so the same token serves dots, text and tints.
  */
-:root {
+:root,
+.theme-light {
   --background: oklch(0.997 0.0015 85);
   --foreground: oklch(0.235 0.03 275);
   --paper: oklch(0.972 0.007 85);
@@ -104,7 +106,8 @@
   --status-maintenance: oklch(0.52 0.02 265);
 }
 
-.dark {
+.dark,
+.theme-dark {
   --background: oklch(0.205 0.012 275);
   --foreground: oklch(0.94 0.01 85);
   --paper: oklch(0.175 0.011 275);
@@ -256,4 +259,14 @@
   [data-testid="bottom-tab-bar"] {
     user-select: none;
   }
+}
+
+/*
+ * Closing overlays (dialogs, sheets, menus) keep their final faded-out frame until they
+ * unmount. Without this the backdrop finishes first and snaps back to full opacity for a
+ * few frames, which reads as a flash after every modal closes. Unlayered so it beats the
+ * animate-out utility's `animation` shorthand.
+ */
+[data-slot][data-closed] {
+  animation-fill-mode: forwards;
 }

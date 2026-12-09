@@ -1,7 +1,10 @@
-import { Schema, model, models, type Model, type Types } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema, type Types } from "mongoose";
 
 export interface ShareLinkDoc {
   tokenHash: string;
+  /** The link's token, kept so admins can copy the link or QR again. Never selected by default. */
+  token?: string;
   label: string;
   createdBy: Types.ObjectId;
   expiresAt?: Date;
@@ -17,6 +20,10 @@ const shareLinkSchema = new Schema<ShareLinkDoc>(
       type: String,
       required: [true, "Token hash is required"],
       unique: true,
+    },
+    token: {
+      type: String,
+      select: false,
     },
     label: {
       type: String,
@@ -43,6 +50,4 @@ const shareLinkSchema = new Schema<ShareLinkDoc>(
   { timestamps: true },
 );
 
-export const ShareLink =
-  (models.ShareLink as Model<ShareLinkDoc> | undefined) ||
-  model<ShareLinkDoc>("ShareLink", shareLinkSchema);
+export const ShareLink = defineModel<ShareLinkDoc>("ShareLink", shareLinkSchema);

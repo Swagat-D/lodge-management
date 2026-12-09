@@ -24,7 +24,7 @@ test.describe("mobile sweep admin", () => {
       { name: "m-stays", path: "/stays", ready: "stays-page" },
       { name: "m-reports", path: "/reports", ready: "reports-page" },
       { name: "m-more", path: "/more", ready: "app-header" },
-      { name: "m-settings", path: "/settings", ready: "settings-lodge-name" },
+      { name: "m-settings", path: "/settings", ready: "settings-lodge-card" },
       { name: "m-layout", path: "/layout-manager", ready: "add-floor" },
       { name: "m-users", path: "/users", ready: "users-search" },
       { name: "m-offline", path: "/offline", ready: "offline-page", shell: false },

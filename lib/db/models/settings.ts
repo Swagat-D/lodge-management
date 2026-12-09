@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema } from "mongoose";
 
 export interface SettingsDoc {
   key: string;
@@ -47,6 +48,4 @@ const settingsSchema = new Schema<SettingsDoc>(
   { timestamps: true },
 );
 
-export const Settings =
-  (models.Settings as Model<SettingsDoc> | undefined) ||
-  model<SettingsDoc>("Settings", settingsSchema);
+export const Settings = defineModel<SettingsDoc>("Settings", settingsSchema);

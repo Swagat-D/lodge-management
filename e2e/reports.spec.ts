@@ -71,6 +71,17 @@ test.describe("reports admin", () => {
     await expect(visibleTestId(page, "guest-register")).toContainText("No guests match");
   });
 
+  test("clicking a register row opens read-only guest details", async ({ page }) => {
+    await page.goto("/reports");
+    await visibleTestId(page, "guest-register-row-0").click();
+    const details = visibleTestId(page, "guest-details");
+    await expect(details).toBeVisible();
+    await expect(details).toContainText("Phone");
+    await expect(details).toContainText("Checked in");
+    await expect(details.getByTestId("guest-details-id")).toContainText("****");
+    await expect(details.locator("input, textarea, select")).toHaveCount(0);
+  });
+
   test("rooms tab lists every room", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     await page.goto("/reports");

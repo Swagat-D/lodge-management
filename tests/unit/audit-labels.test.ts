@@ -27,6 +27,7 @@ const ALL_ACTIONS: AuditAction[] = [
   "STAY_CANCEL",
   "SHARE_CREATE",
   "SHARE_REVOKE",
+  "SHARE_DELETE",
   "SETTINGS_UPDATE",
   "EXPORT_GUESTS",
 ];

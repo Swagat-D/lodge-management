@@ -42,6 +42,7 @@ export async function createShareLink(
 
   const doc = await ShareLink.create({
     tokenHash,
+    token,
     label: input.label.trim(),
     createdBy: actor.id,
     expiresAt,
@@ -103,6 +104,45 @@ export async function revokeShareLink(id: string, actor: Actor, now = new Date()
     entityId: toId(link._id),
     summary: `Revoked share link "${link.label}"`,
   });
+}
+
+/** The live link's path, for admins who need to copy it or show its QR code again. */
+export async function getShareLinkPath(id: string, now = new Date()): Promise<{ path: string }> {
+  await connectDB();
+  const link = await ShareLink.findById(id).select("+token").lean().exec();
+  if (!link) {
+    throw new AppError("NOT_FOUND", "Share link not found.");
+  }
+  if (computeShareLinkState(link, now) !== "active") {
+    throw new AppError("CONFLICT", "This link no longer works. Create a new one.");
+  }
+  if (!link.token) {
+    throw new AppError(
+      "NOT_FOUND",
+      "This link was created before links could be shown again. Create a new one.",
+    );
+  }
+  return { path: `/share/${link.token}` };
+}
+
+/** Remove a link for good. A live link stops working immediately. */
+export async function deleteShareLink(id: string, actor: Actor, now = new Date()): Promise<void> {
+  await connectDB();
+  const link = await ShareLink.findById(id).lean().exec();
+  if (!link) {
+    throw new AppError("NOT_FOUND", "Share link not found.");
+  }
+  const wasLive = computeShareLinkState(link, now) === "active";
+
+  // Record first: if the audit write fails, nothing has been deleted yet.
+  await logAudit({
+    actorId: actor.id,
+    action: "SHARE_DELETE",
+    entity: "shareLink",
+    entityId: toId(link._id),
+    summary: `Deleted share link "${link.label}"${wasLive ? " (it was live and stopped working)" : ""}`,
+  });
+  await ShareLink.deleteOne({ _id: link._id }).exec();
 }
 
 export async function resolveShareToken(

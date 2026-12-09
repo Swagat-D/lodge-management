@@ -10,6 +10,7 @@ import type { RangePreset } from "@/lib/reports/ranges";
 import { maskIdNumber } from "@/lib/reports/mask-id";
 import { formatShortDate } from "@/lib/utils/dates";
 import { Button } from "@/components/ui/button";
+import { GuestDetailsSheet } from "@/components/reports/guest-details-sheet";
 import {
   Table,
   TableBody,
@@ -114,6 +115,7 @@ export function GuestRegisterTable({
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState(q);
+  const [selected, setSelected] = useState<GuestRegisterRow | null>(null);
   const lastSent = useRef(q);
   const base = { preset, from, to, q, status };
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -195,26 +197,29 @@ export function GuestRegisterTable({
         <>
           <ul className="divide-border divide-y border-t md:hidden">
             {items.map((row, index) => (
-              <li
-                key={`${row.stayId}-${row.idNumber}-${index}`}
-                className="flex items-start justify-between gap-3 px-4 py-3"
-                data-testid={`guest-register-row-${index}`}
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm">
-                    <span className="font-display font-semibold">{row.roomNumber}</span>
-                    <span className="text-muted-foreground"> · </span>
-                    {row.fullName}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 text-xs">
-                    {formatShortDate(row.checkInAt, timezone)} →{" "}
-                    {row.checkOutAt ? formatShortDate(row.checkOutAt, timezone) : "staying"}
-                  </p>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {row.phone} · <IdValue row={row} />
-                  </p>
-                </div>
-                <Status status={row.status} />
+              <li key={`${row.stayId}-${row.idNumber}-${index}`}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(row)}
+                  className="active:bg-muted/60 flex w-full items-start justify-between gap-3 px-4 py-3 text-left"
+                  data-testid={`guest-register-row-${index}`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm">
+                      <span className="font-display font-semibold">{row.roomNumber}</span>
+                      <span className="text-muted-foreground"> · </span>
+                      {row.fullName}
+                    </p>
+                    <p className="text-muted-foreground mt-0.5 text-xs">
+                      {formatShortDate(row.checkInAt, timezone)} →{" "}
+                      {row.checkOutAt ? formatShortDate(row.checkOutAt, timezone) : "staying"}
+                    </p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      {row.phone} · <IdValue row={row} />
+                    </p>
+                  </div>
+                  <Status status={row.status} />
+                </button>
               </li>
             ))}
           </ul>
@@ -237,6 +242,8 @@ export function GuestRegisterTable({
                   <TableRow
                     key={`${row.stayId}-${row.idNumber}-${index}`}
                     data-testid={`guest-register-row-${index}`}
+                    className="cursor-pointer"
+                    onClick={() => setSelected(row)}
                   >
                     <TableCell className="pl-5 tabular-nums">
                       {formatShortDate(row.checkInAt, timezone)}
@@ -245,7 +252,19 @@ export function GuestRegisterTable({
                       {row.checkOutAt ? formatShortDate(row.checkOutAt, timezone) : "—"}
                     </TableCell>
                     <TableCell className="font-display font-semibold">{row.roomNumber}</TableCell>
-                    <TableCell className="max-w-48 truncate">{row.fullName}</TableCell>
+                    <TableCell className="max-w-48 truncate">
+                      <button
+                        type="button"
+                        className="hover:text-brand max-w-full truncate text-left underline-offset-4 hover:underline"
+                        data-testid={`guest-register-open-${index}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelected(row);
+                        }}
+                      >
+                        {row.fullName}
+                      </button>
+                    </TableCell>
                     <TableCell className="text-muted-foreground tabular-nums">
                       {row.phone}
                     </TableCell>
@@ -306,6 +325,13 @@ export function GuestRegisterTable({
           ) : null}
         </div>
       ) : null}
+      <GuestDetailsSheet
+        row={selected}
+        timezone={timezone}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      />
     </div>
   );
 }

@@ -1,15 +1,24 @@
 import { Suspense } from "react";
 import { getSettingsPageData } from "@/lib/queries/settings";
-import { LodgeSettingsForm } from "@/components/settings/lodge-settings-form";
+import { SettingsScreen } from "@/components/settings/settings-screen";
 import { ShareLinksCard } from "@/components/settings/share-links-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-async function SettingsContent() {
-  const data = await getSettingsPageData();
+type SettingsPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+async function SettingsContent({ searchParams }: SettingsPageProps) {
+  const [data, sp] = await Promise.all([getSettingsPageData(), searchParams]);
+  const editRaw = Array.isArray(sp.edit) ? sp.edit[0] : sp.edit;
+  // ?edit=details or ?edit=time opens that dialog (used by the setup checklist).
+  const initialEdit = editRaw === "details" || editRaw === "time" ? editRaw : null;
   return (
-    <LodgeSettingsForm
+    <SettingsScreen
       settings={data.settings}
-      shareCard={
+      generatedAt={new Date().toISOString()}
+      initialEdit={initialEdit}
+      shareLinks={
         data.canManageShare ? (
           <ShareLinksCard links={data.shareLinks} timezone={data.settings.timezone} />
         ) : null
@@ -18,17 +27,22 @@ async function SettingsContent() {
   );
 }
 
-export default function SettingsPage() {
+export default function SettingsPage({ searchParams }: SettingsPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="p-6">
+        <div className="space-y-4 p-6">
           <Skeleton className="h-8 w-40" />
-          <Skeleton className="mt-4 h-64 w-full max-w-2xl" />
+          <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr_1fr]">
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+          </div>
+          <Skeleton className="h-48 w-full" />
         </div>
       }
     >
-      <SettingsContent />
+      <SettingsContent searchParams={searchParams} />
     </Suspense>
   );
 }

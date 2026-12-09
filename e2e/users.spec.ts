@@ -57,6 +57,29 @@ test.describe("users admin", () => {
     ).toBeVisible();
   });
 
+  test("Add user after editing someone opens a blank Add form", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop only");
+    await page.goto("/users");
+    const actions = page.locator('[data-testid^="user-actions-"]').filter({ visible: true });
+    await actions.first().click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect(page.getByRole("heading", { name: "Edit user" })).toBeVisible();
+    const editedName = await page.getByLabel("Name").inputValue();
+    expect(editedName).not.toBe("");
+    await page.keyboard.press("Escape");
+
+    await page.getByTestId("add-user").click();
+    await expect(page.getByRole("heading", { name: "Add user" })).toBeVisible();
+    await expect(page.getByLabel("Name")).toHaveValue("");
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Editing a second user shows that user's details, not the first one's.
+    await actions.nth(1).click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect(page.getByLabel("Name")).not.toHaveValue(editedName);
+  });
+
   test("deactivated user cannot sign in", async ({ page, browser }, info) => {
     test.skip(info.project.name !== "desktop", "desktop only");
     const email = `e2e.inactive+${Date.now()}@lodge.test`;

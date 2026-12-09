@@ -5,7 +5,12 @@ import type { UserView } from "@/lib/dto/users";
 import type { Role } from "@/lib/types";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Page } from "@/components/shell/page";
-import { AddUserButton, UsersPageClient } from "@/components/users/users-page-client";
+import {
+  AddUserButton,
+  CLOSED_FORM,
+  UsersPageClient,
+  type UserFormState,
+} from "@/components/users/users-page-client";
 
 type UsersScreenProps = {
   users: UserView[];
@@ -15,10 +20,13 @@ type UsersScreenProps = {
 };
 
 export function UsersScreen({ users, actorId, actorRole, assignableRoles }: UsersScreenProps) {
-  const [formOpen, setFormOpen] = useState(false);
+  const [form, setForm] = useState<UserFormState>(CLOSED_FORM);
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const addUser = (
-    <AddUserButton onClick={() => setFormOpen(true)} className={isDesktop ? undefined : "w-full"} />
+    <AddUserButton
+      onClick={() => setForm({ open: true, mode: "create", user: null })}
+      className={isDesktop ? undefined : "w-full"}
+    />
   );
 
   return (
@@ -34,8 +42,8 @@ export function UsersScreen({ users, actorId, actorRole, assignableRoles }: User
         actorId={actorId}
         actorRole={actorRole}
         assignableRoles={assignableRoles}
-        formOpen={formOpen}
-        onFormOpenChange={setFormOpen}
+        form={form}
+        onFormChange={setForm}
       />
     </Page>
   );

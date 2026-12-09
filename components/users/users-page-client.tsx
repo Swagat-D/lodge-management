@@ -34,25 +34,28 @@ type UsersPageClientProps = {
   actorId: string;
   actorRole: Role;
   assignableRoles: Role[];
-  formOpen?: boolean;
-  onFormOpenChange?: (open: boolean) => void;
+  /** Dialog state, lifted so the page header's Add button can open it in create mode. */
+  form?: UserFormState;
+  onFormChange?: (form: UserFormState) => void;
 };
+
+export type UserFormState = { open: boolean; mode: "create" | "edit"; user: UserView | null };
+
+export const CLOSED_FORM: UserFormState = { open: false, mode: "create", user: null };
 
 export function UsersPageClient({
   users,
   actorId,
   actorRole,
   assignableRoles,
-  formOpen: formOpenProp,
-  onFormOpenChange,
+  form: formProp,
+  onFormChange,
 }: UsersPageClientProps) {
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
-  const [internalFormOpen, setInternalFormOpen] = useState(false);
-  const formOpen = formOpenProp ?? internalFormOpen;
-  const setFormOpen = onFormOpenChange ?? setInternalFormOpen;
-  const [formMode, setFormMode] = useState<"create" | "edit">("create");
-  const [editingUser, setEditingUser] = useState<UserView | null>(null);
+  const [internalForm, setInternalForm] = useState<UserFormState>(CLOSED_FORM);
+  const form = formProp ?? internalForm;
+  const setForm = onFormChange ?? setInternalForm;
   const [resetUser, setResetUser] = useState<UserView | null>(null);
   const [deactivateUser, setDeactivateUser] = useState<UserView | null>(null);
   const [pending, startTransition] = useTransition();
@@ -68,15 +71,11 @@ export function UsersPageClient({
   }, [users, query, roleFilter]);
 
   function openCreate() {
-    setFormMode("create");
-    setEditingUser(null);
-    setFormOpen(true);
+    setForm({ open: true, mode: "create", user: null });
   }
 
   function openEdit(user: UserView) {
-    setFormMode("edit");
-    setEditingUser(user);
-    setFormOpen(true);
+    setForm({ open: true, mode: "edit", user });
   }
 
   function handleToggleActive(user: UserView) {
@@ -178,10 +177,12 @@ export function UsersPageClient({
       )}
 
       <UserFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        mode={formMode}
-        user={editingUser}
+        // A new key per target gives "Add" a blank form and "Edit" that user's details.
+        key={`${form.mode}-${form.user?.id ?? "new"}`}
+        open={form.open}
+        onOpenChange={(open) => setForm({ ...form, open })}
+        mode={form.mode}
+        user={form.user}
         assignableRoles={assignableRoles}
       />
 

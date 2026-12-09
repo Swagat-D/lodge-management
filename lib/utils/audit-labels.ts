@@ -32,6 +32,7 @@ export const AUDIT_LABELS: Record<AuditAction, AuditLabel> = {
   STAY_CANCEL: { label: "Stay cancelled", category: "stay" },
   SHARE_CREATE: { label: "Share link created", category: "share" },
   SHARE_REVOKE: { label: "Share link revoked", category: "share" },
+  SHARE_DELETE: { label: "Share link deleted", category: "share" },
   SETTINGS_UPDATE: { label: "Settings updated", category: "settings" },
   EXPORT_GUESTS: { label: "Guest export", category: "export" },
 };

@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model, type Types } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema, type Types } from "mongoose";
 import { ROOM_TYPES, type RoomType } from "@/lib/types";
 
 export interface RoomDoc {
@@ -70,5 +71,4 @@ const roomSchema = new Schema<RoomDoc>(
   { timestamps: true },
 );
 
-export const Room =
-  (models.Room as Model<RoomDoc> | undefined) || model<RoomDoc>("Room", roomSchema);
+export const Room = defineModel<RoomDoc>("Room", roomSchema);

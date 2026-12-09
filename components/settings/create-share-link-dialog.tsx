@@ -1,15 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy, ShareNetwork } from "@phosphor-icons/react";
-import { QRCodeSVG } from "qrcode.react";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { createShareLinkAction } from "@/lib/actions/share";
 import { createShareLinkSchema, type CreateShareLinkInput } from "@/lib/validation/share";
 import { useAction } from "@/hooks/use-action";
 import { ResponsiveDialog } from "@/components/shell/responsive-dialog";
+import { ShareLinkReveal } from "@/components/settings/share-link-reveal";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -38,19 +37,9 @@ type CreatedState = {
   url: string;
 };
 
-function subscribeNever() {
-  return () => {};
-}
-
-function canShareSnapshot() {
-  return typeof navigator !== "undefined" && typeof navigator.share === "function";
-}
-
 export function CreateShareLinkDialog({ open, onOpenChange }: CreateShareLinkDialogProps) {
   const router = useRouter();
   const [created, setCreated] = useState<CreatedState | null>(null);
-  const [copied, setCopied] = useState(false);
-  const canNativeShare = useSyncExternalStore(subscribeNever, canShareSnapshot, () => false);
 
   const form = useForm<CreateShareLinkInput>({
     resolver: zodResolver(createShareLinkSchema),
@@ -67,22 +56,6 @@ export function CreateShareLinkDialog({ open, onOpenChange }: CreateShareLinkDia
     },
   });
 
-  async function copyUrl() {
-    if (!created) return;
-    await navigator.clipboard.writeText(created.url);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  }
-
-  async function nativeShare() {
-    if (!created || !canNativeShare) return;
-    try {
-      await navigator.share({ url: created.url, title: "Room availability" });
-    } catch {
-      // user cancelled
-    }
-  }
-
   return (
     <ResponsiveDialog
       open={open}
@@ -90,44 +63,11 @@ export function CreateShareLinkDialog({ open, onOpenChange }: CreateShareLinkDia
       title={created ? "Link created" : "Create share link"}
       description={
         created
-          ? "Copy it now. For security, you won't be able to see it again."
+          ? "You can find this link and its QR code again any time under Share links."
           : "Anyone with the link can see live room availability. Guest details are never shown."
       }
       footer={
-        created ? (
-          <div className="flex w-full flex-col gap-2 md:flex-row md:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 w-full md:w-auto"
-              data-testid="open-share-link"
-              onClick={() => window.open(created.url, "_blank", "noopener,noreferrer")}
-            >
-              Open
-            </Button>
-            {canNativeShare ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11 w-full md:hidden"
-                onClick={() => void nativeShare()}
-                data-testid="native-share-link"
-              >
-                <ShareNetwork className="size-4" />
-                Share
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              className="min-h-11 w-full md:w-auto"
-              data-testid="copy-share-link"
-              onClick={() => void copyUrl()}
-            >
-              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          </div>
-        ) : (
+        created ? null : (
           <Button
             type="submit"
             form="create-share-link-form"
@@ -141,20 +81,7 @@ export function CreateShareLinkDialog({ open, onOpenChange }: CreateShareLinkDia
       }
     >
       {created ? (
-        <div className="space-y-4">
-          <Input
-            readOnly
-            value={created.url}
-            data-testid="share-link-url"
-            className="font-display text-sm"
-          />
-          <div className="flex justify-center rounded-xl border p-4" data-testid="share-link-qr">
-            <QRCodeSVG value={created.url} size={160} />
-          </div>
-          <p className="text-muted-foreground text-sm">
-            Copy it now. For security, you won&apos;t be able to see it again.
-          </p>
-        </div>
+        <ShareLinkReveal url={created.url} />
       ) : (
         <Form {...form}>
           <form

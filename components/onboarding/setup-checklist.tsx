@@ -20,7 +20,7 @@ const STEP_COPY: Record<
     title: "Lodge profile",
     description: "Set the lodge name, timezone and checkout time.",
     cta: "Edit profile",
-    href: "/settings",
+    href: "/settings?edit=details",
   },
   rooms: {
     title: "Floors and rooms",

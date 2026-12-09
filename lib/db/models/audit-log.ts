@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model, type Types } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema, type Types } from "mongoose";
 
 const AUDIT_ACTIONS = [
   "LOGIN",
@@ -25,6 +26,7 @@ const AUDIT_ACTIONS = [
   "STAY_CANCEL",
   "SHARE_CREATE",
   "SHARE_REVOKE",
+  "SHARE_DELETE",
   "SETTINGS_UPDATE",
   "EXPORT_GUESTS",
 ] as const;
@@ -85,6 +87,4 @@ const auditLogSchema = new Schema<AuditLogDoc>(
 
 auditLogSchema.index({ createdAt: -1 });
 
-export const AuditLog =
-  (models.AuditLog as Model<AuditLogDoc> | undefined) ||
-  model<AuditLogDoc>("AuditLog", auditLogSchema);
+export const AuditLog = defineModel<AuditLogDoc>("AuditLog", auditLogSchema);

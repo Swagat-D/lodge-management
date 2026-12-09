@@ -1,4 +1,5 @@
-import { Schema, model, models, type Model, type Types } from "mongoose";
+import { defineModel } from "@/lib/db/define-model";
+import { Schema, type Types } from "mongoose";
 
 export interface SessionDoc {
   tokenHash: string;
@@ -34,5 +35,4 @@ const sessionSchema = new Schema<SessionDoc>(
 
 sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-export const Session =
-  (models.Session as Model<SessionDoc> | undefined) || model<SessionDoc>("Session", sessionSchema);
+export const Session = defineModel<SessionDoc>("Session", sessionSchema);
